@@ -445,6 +445,23 @@ function createGovUkValidator() {
       }
       return commaFreeVal >= param[0] && commaFreeVal <= param[1];
     },
+
+    validateUkPostcode: function(value, element, params) {
+      if (!value) {
+        return true;
+      }
+
+      if (!params || !params.pattern) {
+        return true;
+      }
+
+      try {
+        const postcodeRegex = new RegExp(params.pattern);
+        return postcodeRegex.test(value);
+      } catch {
+        return false;
+      }
+    },
   };
 
   return govuk;
@@ -463,8 +480,14 @@ window.addEventListener("DOMContentLoaded", function () {
 
     validator.addMethod("phone", govuk.validatePhone);
     validator.addMethod("range", govuk.validateRangeWithCommas);
+    validator.addMethod("ukpostcode", govuk.validateUkPostcode);
 
     validator.unobtrusive.adapters.addBool("phone");
+    validator.unobtrusive.adapters.add("ukpostcode", ["pattern"], function(options) {
+      options.rules.ukpostcode = options.params;
+      options.messages.ukpostcode = options.message;
+    });
+
     validator.unobtrusive.parse();
   }
 });

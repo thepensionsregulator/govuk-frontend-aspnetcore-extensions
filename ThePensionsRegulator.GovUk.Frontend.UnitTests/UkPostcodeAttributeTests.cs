@@ -1,3 +1,6 @@
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
+using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
 using ThePensionsRegulator.GovUk.Frontend.Validation;
 
 namespace ThePensionsRegulator.GovUk.Frontend.UnitTests
@@ -57,6 +60,25 @@ namespace ThePensionsRegulator.GovUk.Frontend.UnitTests
 
             // Assert
             Assert.Equal(expected, result);
+        }
+
+        [Fact]
+        public void Adds_client_side_validation_attributes()
+        {
+            // Arrange
+            var attribute = new UkPostcodeAttribute();
+            var metadataProvider = new EmptyModelMetadataProvider();
+            var metadata = metadataProvider.GetMetadataForType(typeof(string));
+            var attributes = new Dictionary<string, string>();
+            var context = new ClientModelValidationContext(new ActionContext(), metadata, metadataProvider, attributes);
+
+            // Act
+            attribute.AddValidation(context);
+
+            // Assert
+            Assert.Equal("true", attributes["data-val"]);
+            Assert.Equal("Enter a real postcode", attributes["data-val-ukpostcode"]);
+            Assert.Equal(attribute.Pattern, attributes["data-val-ukpostcode-pattern"]);
         }
     }
 }

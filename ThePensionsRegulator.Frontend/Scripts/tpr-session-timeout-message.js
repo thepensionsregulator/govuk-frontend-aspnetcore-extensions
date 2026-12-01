@@ -1,23 +1,68 @@
 ﻿
 "use strict";
 
-const instances = new WeakMap();
 const PLACEHOLDER = '{remainingTime}';
 const ONE_SECOND_MS = 1000;
 const SECONDS_PER_MINUTE = 60;
-const DEFAULT_EXTENSION_REQUEST_TIMEOUT_MS = 10000;
-const MAX_TIMER_DELAY_MS = 2147483647;
+const SESSION_TIMEOUT_CHANNERL = 'tpr-session-timeout';
 
+let dialog;
+let config;
+let extentionButton;
+let extendSessionCallback;
+let countdowns = [];
+let expiryTime;
+let timer;
+let channel;
+let controller;
+
+let isExtending = false;
+let isExpired = false;
+
+/*Configuration*/
+function getConfiguration(element) {
+    return {
+        timeoutMs: Number(element.dataset.timeoutMs),
+        extensionMs: Number(element.dataset.extensionMs),
+        warningMs: Number(element.dataset.warningMs),
+        expiryUrl: element.dataset.sessionTimeoutExpiryUrl || undefined
+    };
+}
+
+function validateConfig(configuration, button, callback) {
+    const hasValidTimeout = Number.isFinite(configuration.timeoutMs) && configuration.timeoutMs > 0;
+    const hasValidWarning = Number.isFinite(configuration.warningMs) && configuration.warningMs >= 0 && configuration.warningMs <= configuration.timeoutMs;
+
+    if (!hasValidTimeout || !hasValidWarning) {
+        throw new Error ('Invalid session timeout configuration.')
+    }
+
+    if (!button) return;
+
+    const hasValidExtension = Number.isFinite(configuration.extensionMs) && configuration.extensionMs > 0;
+    const hasExtensionUrl = Boolean(button.dataset.sessionTimeoutExtendUrl);
+    const hasExtensionCallback = typeof callback === 'function';
+
+    if (!hasValidExtension || !hasExtensionUrl) {
+        throw new Error ('Invlaid session extension configuration.')
+    }
+
+    if (!hasExtensionCallback) {
+        throw new Error('An extension callback is required.')
+    }
+}
+
+/*Time services*/
 function getExpiryTime(durationMs) {
     return Date.now() + durationMs;
 }
 
-function getRemainingTime(expiryTime) {
+function getRemainingTime() {
     return Math.max(0, expiryTime - Date.now());
 }
 
-function getNextUpdateDelay(remainingMs, warningMs) {
-    const timeUntilWarning = remainingMs - warningMs;
+function getNextUpdateDelay(remainingMs) {
+    const timeUntilWarning = remainingMs - config.warningMs;
 
     if (timeUntilWarning > 0) {
         return Math.min(ONE_SECOND_MS, timeUntilWarning);
@@ -30,27 +75,26 @@ function formatUnit(value, unit) {
     return `${value} ${unit}${value === 1 ? '' : 's'}`;
 }
 
-function formatRemainingTime(ms) {
-    const seconds = Math.ceil(ms / ONE_SECOND_MS);
+function formatRemainingTime(remainingTimeMs) {
+    const seconds = Math.ceil(remainingTimeMs / ONE_SECOND_MS);
 
     return seconds > SECONDS_PER_MINUTE
         ? formatUnit(Math.ceil(seconds / SECONDS_PER_MINUTE), 'minute')
         : formatUnit(seconds, 'second');
 }
 
+/*Countdown preperation*/
 function createCountdown() {
-    const element = document.createElement('span');
-    element.setAttribute('data-session-timeout-countdown', '');
-    element.setAttribute('role', 'timer');
-    element.setAttribute('aria-live', 'off');
-    return element;
+    const countdown = document.createElement('span');
+    countdown.setAttribute('data-session-timeout-countdown', '');
+    countdown.setAttribute('role', 'timer');
+    countdown.setAttribute('aria-live', 'off');
+    return countdown;
 }
 
-function prepareCountdowns(dialog) {
-    const content = dialog.querySelector('[data-session-timeout-content]') || dialog;
+function findPlaceholderNodes(content) {
     const walker = document.createTreeWalker(content, NodeFilter.SHOW_TEXT);
     const matchingNodes = [];
-    const countdowns = [];
 
     while (walker.nextNode()) {
         if (walker.currentNode.textContent.includes(PLACEHOLDER)) {
@@ -58,268 +102,305 @@ function prepareCountdowns(dialog) {
         }
     }
 
+    return matchingNodes
+}
+
+function replacePlaceholders(node) {
+    const fragment = document.createDocumentFragment();
+    const countdowns = [];
+    const textParts = node.textContent.split(PLACEHOLDER);
+
+    for (let index = 0; index < textParts.length; index++) {
+        if (index > 0) {
+            const countdown = createCountdown();
+
+            countdowns.push(countdown);
+            fragment.append(countdown);
+        }
+        fragment.append(textParts[index]);
+    }
+    node.replaceWith(fragment);
+
+    return countdowns;
+}
+
+function prepareCountdowns() {
+
+    const content = dialog.querySelector('[data-session-timeout-content]') || dialog;
+
+    const matchingNodes = findPlaceholderNodes(content);
+    const countdonws = [];
+
     for (const node of matchingNodes) {
-        const fragment = document.createDocumentFragment();
-
-        node.textContent.split(PLACEHOLDER).forEach((text, index) => {
-            if (index > 0) {
-                const countdown = createCountdown();
-                countdowns.push(countdown);
-                fragment.append(countdown);
-            }
-
-            fragment.append(text);
-        });
-
-        node.replaceWith(fragment);
+        countdonws.push(...replacePlaceholders(node));
     }
 
-    return {
-        countdowns,
-
-        restore() {
-            for (const countdown of countdowns) {
-                countdown.replaceWith(
-                    document.createTextNode(PLACEHOLDER)
-                );
-            }
-        }
-    };
+    return countdonws;
 }
 
-function validateConfig(config, hasExtensionButton) {
-    if (hasExtensionButton && typeof config.extendSession !== 'function') {
-        throw new TypeError('An extendSession callback is required when an extension button is present.');
+function restoreCountDowns() {
+    for (const countdown of countdowns) {
+        countdown.replaceWith(document.createTextNode(PLACEHOLDER));
     }
+    countdowns = [];
+}
 
-    const durations = hasExtensionButton
-        ? ['timeoutMs', 'extensionMs', 'warningMs']
-        : ['timeoutMs', 'warningMs'];
-    for (const name of durations) {
-        const value = config[name];
+/*Countdown updates */
+function updateCountdowns(remainingTimeMs) {
+    const formattedTime = formatRemainingTime(remainingTimeMs);
 
-        if (
-            !Number.isFinite(value) ||
-            value < 0 ||
-            (name !== 'warningMs' && value === 0)
-        ) {
-            throw new RangeError(
-                `${name} must be a finite duration in milliseconds; only warningMs can be zero.`
-            );
-        }
-    }
-
-    if (config.warningMs > config.timeoutMs) {
-        throw new RangeError('warningMs must not exceed timeoutMs.');
-    }
-
-    if (hasExtensionButton && (
-        !Number.isFinite(config.extensionRequestTimeoutMs) ||
-        config.extensionRequestTimeoutMs <= 0 ||
-        config.extensionRequestTimeoutMs > MAX_TIMER_DELAY_MS)) {
-        throw new RangeError('extensionRequestTimeoutMs must be greater than zero and no greater than 2147483647 milliseconds.');
-    }
-
-    if (
-        config.formatRemainingTime !== undefined &&
-        typeof config.formatRemainingTime !== 'function'
-    ) {
-        throw new TypeError('formatRemainingTime must be a function.');
-    }
-
-    if (config.expiryUrl !== undefined && config.expiryUrl !== null) {
-        if (typeof config.expiryUrl !== 'string' || !config.expiryUrl.trim()) {
-            throw new TypeError('expiryUrl must be a non-empty HTTP(S) URL.');
-        }
-        const url = new URL(config.expiryUrl, document.baseURI);
-        if (url.protocol !== 'http:' && url.protocol !== 'https:') {
-            throw new TypeError('expiryUrl must use HTTP or HTTPS.');
+    for (const countdown of countdowns) {
+        if (countdown.textContent !== formattedTime) {
+            countdown.textContent = formattedTime;
         }
     }
 }
 
-function readDuration(value) {
-    return value === undefined || !value.trim() ? NaN : Number(value);
+function update() {
+    if (!controller) return
+
+    clearTimeout(timer);
+
+    const remainingTimeMs = getRemainingTime();
+
+    updateCountdowns(remainingTimeMs);
+    showWarning(remainingTimeMs);
+
+    if (remainingTimeMs > 0) {
+        const delay = getNextUpdateDelay(remainingTimeMs);
+        timer = setTimeout(update, delay);
+    } else {
+       handleExpiry()
+    }
 }
 
-/**
- * @param {HTMLDialogElement} dialog
- * @param {{
- *   timeoutMs?: number,
- *   extensionMs?: number,
- *   warningMs?: number,
- *   expiryUrl?: string | null,
- *   extensionRequestTimeoutMs?: number,
- *   formatRemainingTime?: (remainingMs: number) => string,
- *   extendSession?: (url: string | undefined) => boolean | Promise<boolean>
- * }} [config]
- */
-export function initSessionTimeout(dialog, config) {
-    if (instances.has(dialog)) {
-        return instances.get(dialog);
+/*Warning dialog */
+function showWarning(remaingTimeMs) {
+    const warningThresholdReached = remaingTimeMs <= config.warningMs;
+
+    const isDialogClosed = !dialog.open;
+
+    if (warningThresholdReached && isDialogClosed) {
+        dialog.showModal();
+    }
+}
+
+function closeWarning() {
+    const remainingTimeMs = getRemainingTime();
+
+    const isOutsideWarningPeriod = remainingTimeMs > config.warningMs;
+
+    if (isOutsideWarningPeriod && dialog.open) {
+        dialog.close();
+    }
+}
+
+/*Session expiry*/
+function handleExpiry() {
+    if (isExpired || isExtending) return;
+
+    isExpired = true;
+
+    const expiryEvent = new CustomEvent('tpr-session-timeout:expired', { bubbles: true, cancelable: true });
+
+    const expiryUrl = config.expiryUrl;
+    const shouldNavigate = dialog.dispatchEvent(expiryEvent);
+
+    if (shouldNavigate && expiryUrl) {
+        window.location.assign(expiryUrl);
+    }
+}
+
+function setExpiryTime(newExpiryTime, broadcast = true)
+{
+    if (!controller) return;
+
+    if (!Number.isFinite(newExpiryTime)) { throw new TypeError('expiryTime must be a finite number.'); }
+
+    if (newExpiryTime === expiryTime) return;
+
+    expiryTime = newExpiryTime;
+    isExpired = false;
+
+    closeWarning();
+
+    if (broadcast) {
+        broadcastExpiryTime();
     }
 
-    config = {
-        timeoutMs: readDuration(dialog.dataset.timeoutMs),
-        extensionMs: readDuration(dialog.dataset.extensionMs),
-        warningMs: readDuration(dialog.dataset.warningMs),
-        expiryUrl: dialog.dataset.sessionTimeoutExpiryUrl || undefined,
-        ...config,
-        extensionRequestTimeoutMs: config?.extensionRequestTimeoutMs ?? DEFAULT_EXTENSION_REQUEST_TIMEOUT_MS
-    };
-    const button = dialog.querySelector('[data-session-timeout-extend]');
-    validateConfig(config, button !== null);
+    update();
+}
 
-    const { countdowns, restore } = prepareCountdowns(dialog);
-    const formatTime = config.formatRemainingTime || formatRemainingTime;
+/*Session extention*/
+function setExtentionInProgress(inProgress) {
+    isExtending = inProgress;
+    extentionButton.disabled = inProgress;
+}
 
-    let expiryTime = getExpiryTime(config.timeoutMs);
-    let timer;
-    let extending = false;
-    let destroyed = false;
-    let expired = false;
-    let extensionRequest;
+async function handleExtension() {
+    const cannotExtend = !controller || isExtending || isExpired;
 
-    function updateCountdown() {
-        if (destroyed) return;
+    if (cannotExtend) return;
 
-        clearTimeout(timer);
+    const activeController = controller;
 
-        if (extensionRequest && Date.now() >= extensionRequest.deadline) {
-            extensionRequest.reject(extensionRequest.timeoutError);
+   setExtentionInProgress(true);
+
+    try {
+        const extentionUrl = extentionButton.dataset.sessionTimeoutExtendUrl;
+
+        const sessoionExtended = await extendSessionCallback(extentionUrl);                           
+
+        const componentHasChanged = controller !== activeController;
+
+        if (componentHasChanged || isExpired) return;
+
+        if (sessoionExtended !== true) { throw new Error('Session extention was not confirmed.') }
+
+        const newExpiryTime = getExpiryTime(config.extensionMs);
+
+        setExpiryTime(newExpiryTime);
+    } catch (error) {
+        if (controller === activeController) {
+            handleExtentionError(error);
         }
-
-        const remaining = getRemainingTime(expiryTime);
-        const text = formatTime(remaining);
-
-        for (const countdown of countdowns) {
-            if (countdown.textContent !== text) {
-                countdown.textContent = text;
-            }
-        }
-
-        if (remaining <= config.warningMs && !dialog.open) {
-            dialog.showModal();
-        }
-
-        if (remaining > 0) {
-            timer = setTimeout(
-                updateCountdown,
-                getNextUpdateDelay(remaining, config.warningMs)
-            );
-        } else if (!expired && !extending) {
-            expired = true;
-            const navigate = dialog.dispatchEvent(new CustomEvent('tpr-session-timeout:expired', {
-                bubbles: true,
-                cancelable: true
-            }));
-            if (navigate && config.expiryUrl) {
-                window.location.assign(config.expiryUrl);
-            }
+    } finally {
+        if (controller === activeController) {
+            setExtentionInProgress(false);
         }
     }
+}
 
-    async function handleExtension() {
-        if (destroyed || extending) return;
+function handleExtentionError(error) {
+    console.error('Failed to extend session', error);
 
-        extending = true;
-        button.disabled = true;
-        const request = {
-            deadline: getExpiryTime(config.extensionRequestTimeoutMs),
-            timeoutError: new Error('Session extension request timed out.')
-        };
-        extensionRequest = request;
-        const timeout = new Promise((resolve, reject) => {
-            request.reject = reject;
-            request.timer = setTimeout(() => reject(request.timeoutError), config.extensionRequestTimeoutMs);
-        });
+    const errorEvent = new CustomEvent('tpr-session-timeout:error', { detail: error, bubbles: true });
 
-        try {
-            const succeeded = await Promise.race([
-                config.extendSession(button.dataset.sessionTimeoutExtendUrl),
-                timeout
-            ]);
+    dialog.dispatchEvent(errorEvent);
+}
 
-            if (Date.now() >= request.deadline) {
-                throw request.timeoutError;
-            }
+/*Cross-tab syncronisation*/
+function initaliseChannel() {
+    if (typeof BroadcastChannel === "undefined") return;
 
-            if (succeeded !== true) {
-                throw new Error('Session extension was not confirmed.');
-            }
+    channel = new BroadcastChannel(SESSION_TIMEOUT_CHANNERL);
 
-            if (destroyed) return;
+    channel.addEventListener('message', handleExpiryUpdate);
+}
 
-            expiryTime = getExpiryTime(config.extensionMs);
-            expired = false;
+function handleExpiryUpdate(event) {
+    const newExpiryTime = event.data?.expiriryTime;
 
-            if (dialog.open) {
-                dialog.close();
-            }
-        } catch (error) {
-            if (!destroyed) {
-                console.error('Failed to extend session:', error);
+    if (!Number.isFinite(newExpiryTime)) return;
 
-                dialog.dispatchEvent(
-                    new CustomEvent('tpr-session-timeout:error', {
-                        detail: error,
-                        bubbles: true
-                    })
-                );
-            }
-        } finally {
-            clearTimeout(request.timer);
-            extensionRequest = undefined;
-            extending = false;
+    const isNewerExpiryTime = newExpiryTime > expiryTime;
 
-            if (!destroyed) {
-                button.disabled = false;
-                updateCountdown();
-            }
+    if (isNewerExpiryTime) {
+        setExpiryTime(newExpiryTime, false);
+    }
+}
+
+function broadcastExpiryTime() {
+    channel?.postMessage({ expiriryTime: expiryTime });
+}
+
+function closeChannel() {
+    if (!channel) return;
+
+    channel.removeEventListener('message', handleExpiryUpdate);
+
+    channel.close();
+    channel = undefined;
+}
+
+/*Event listners*/
+function addEventListeners() {
+    extentionButton?.addEventListener('click', handleExtension);
+
+    document.addEventListener('visibilitychange', update)
+    window.addEventListener('pageshow', update)
+}
+
+function removeEventListeners() {
+    extentionButton?.removeEventListener('click', handleExtension);
+
+    document.removeEventListener('visibilitychange', update)
+    window.removeEventListener('pageshow', update)
+}
+
+/*Clean up*/
+function destroy() {
+    if (!controller) return;
+
+    controller = undefined;
+    clearTimeout(timer);
+
+    removeEventListeners();
+    closeChannel();
+    restoreCountDowns(countdowns);
+
+    if (isExtending) { setExtentionInProgress(false); }
+
+    if (dialog.open) { dialog.close(); }
+
+    dialog = undefined;
+    config = undefined;
+    extentionButton = undefined;
+    extendSessionCallback = undefined;
+    expiryTime = undefined;
+    timer = undefined;
+
+    isExpired = undefined;
+    isExtending = undefined;
+}
+
+export function initSessionTimeout(element, options = {}) {
+    if (controller){
+        if (dialog !== element) {
+            throw new Error('Only one seesion timeout is supported per page');
         }
+        return controller;
     }
 
-    function destroy() {
-        if (destroyed) return;
+    const resolvedConfiguration = getConfiguration(element)
 
-        destroyed = true;
+    const button = element.querySelector('[data-session-timeout-extend]');
+    validateConfig(resolvedConfiguration, button, options.extendSession);
 
-        clearTimeout(timer);
-        if (extensionRequest) {
-            clearTimeout(extensionRequest.timer);
-            extensionRequest.reject(new Error('Session timeout component was destroyed.'));
-        }
+    dialog = element;
+    config = resolvedConfiguration;
+    extentionButton = button;
+    extendSessionCallback = options.extendSession;
 
-        if (extending) {
-            button.disabled = false;
-        }
+    expiryTime = getExpiryTime(config.timeoutMs);
 
-        button?.removeEventListener('click', handleExtension);
-        document.removeEventListener('visibilitychange', updateCountdown);
-        window.removeEventListener('pageshow', updateCountdown);
-
-        restore();
-        instances.delete(dialog);
-
-        if (dialog.open) {
-            dialog.close();
-        }
-    }
-
-    updateCountdown();
-
-    button?.addEventListener('click', handleExtension);
-    document.addEventListener('visibilitychange', updateCountdown);
-    window.addEventListener('pageshow', updateCountdown);
-
-    const controller = {
+    const newController = {
         get expiryTime() {
-            return expiryTime;
+            if (controller === newController) {
+                return expiryTime;
+            }
         },
-        destroy
+        set expiryTime(newExpiryTime) {
+            if (controller === newController) {
+                setExpiryTime(newExpiryTime)
+            }
+        },
+
+        destroy() {
+            if (controller === newController) {
+                destroy();
+            }
+        }
     };
 
-    instances.set(dialog, controller);
+    controller = newController;
 
-    return controller;
+    countdowns = prepareCountdowns();
+    initaliseChannel();
+    addEventListeners();
+
+    broadcastExpiryTime();
+    update();
+
+    return newController;
 }

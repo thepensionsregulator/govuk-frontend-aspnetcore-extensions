@@ -23,8 +23,8 @@
     {
         <div class="session-timeout-variants__item">
             <div class="govuk-body govuk-!-margin-bottom-2">
-                <strong>Message key:</strong> @message.MessageKey
-                <a class="govuk-link govuk-!-margin-left-2" asp-controller="SessionTimeout" asp-action="Preview" asp-route-messageKey="@message.MessageKey">Preview</a>
+                <strong>Message key:</strong> @message.Content?.MessageKey
+                <a class="govuk-link govuk-!-margin-left-2" asp-controller="SessionTimeout" asp-action="Preview" asp-route-messageKey="@message.Content?.MessageKey">Preview</a>
             </div>
             <partial name="TPR/TPRSessionTimeOutWarning" model="message" />
         </div>

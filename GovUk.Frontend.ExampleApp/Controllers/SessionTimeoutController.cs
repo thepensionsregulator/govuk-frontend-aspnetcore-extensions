@@ -35,6 +35,7 @@ namespace GovUk.Frontend.ExampleApp.Controllers
         [
             new TprSessionTimeOutModel
             {
+                Content = new() {
                 MessageKey = "default",
                 Title = "Your session is about to time out",
                 ContentHtml = new HtmlString("<p>For your security, we will end this session in <strong>{remainingTime}</strong>.</p><p>Do you need more time?</p>"),
@@ -43,19 +44,23 @@ namespace GovUk.Frontend.ExampleApp.Controllers
                 PrimaryActionUrl = "/session/extend",
                 DisplaySecondaryAction = true,
                 SecondaryActionText = "Sign out",
-                SecondaryActionUrl = "/sign-out"
+                SecondaryActionUrl = "/sessiontimeout"
+                }
             },
             new TprSessionTimeOutModel
             {
+                Content = new() {
                 MessageKey = "application-warning",
                 Title = "Your application is about to close",
                 Content = "We will close your application if you do not do anything in the next {remainingTime}. Your answers will be deleted. This is to protect your information.",
                 DisplayPrimaryAction = true,
                 PrimaryActionText = "Continue",
                 PrimaryActionUrl = "/session/extend"
+                }
             },
             new TprSessionTimeOutModel
             {
+                Content = new() {
                 MessageKey = "sign-out-warning",
                 Title = "You will be signed out soon",
                 Content = "For security reasons, we will sign you out in {remainingTime}.",
@@ -64,7 +69,8 @@ namespace GovUk.Frontend.ExampleApp.Controllers
                 PrimaryActionUrl = "/session/extend",
                 DisplaySecondaryAction = true,
                 SecondaryActionText = "Sign out",
-                SecondaryActionUrl = "/sign-out"
+                SecondaryActionUrl = "/sessiontimeout"
+                }
             }
         ];
     }

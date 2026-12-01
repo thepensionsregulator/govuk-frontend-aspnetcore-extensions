@@ -1,6 +1,9 @@
 @using ThePensionsRegulator.Frontend.Models
 @addTagHelper *, ThePensionsRegulator.Frontend
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
 @model TprSearchResultsModel
+
+<script src="/ThePensionsRegulator.Frontend/js/tpr-search-results.min.js" type="module" asp-append-version="true"></script>
 
 <tpr-search-results popular-content-url="@Model.PopularContentUrl" content-by-id-url="@Model.ContentByIdUrl" search-content-url="@Model.SearchContentUrl">
 

@@ -29,12 +29,17 @@ function getConfiguration(element) {
     };
 }
 
-function validateConfig(configuration, button, callback) {
+function validateConfig(configuration, button, callback, syncAcrossTabs) {
     const hasValidTimeout = Number.isFinite(configuration.timeoutMs) && configuration.timeoutMs > 0;
     const hasValidWarning = Number.isFinite(configuration.warningMs) && configuration.warningMs >= 0 && configuration.warningMs <= configuration.timeoutMs;
+    const hasValidSyncAcrossTabs = syncAcrossTabs === undefined || typeof syncAcrossTabs === 'boolean';
 
     if (!hasValidTimeout || !hasValidWarning) {
         throw new Error ('Invalid session timeout configuration.')
+    }
+
+    if (!hasValidSyncAcrossTabs) {
+        throw new TypeError('syncAcrossTabs must be a boolean.');
     }
 
     if (!button) return;
@@ -365,7 +370,7 @@ export function initSessionTimeout(element, options = {}) {
     const resolvedConfiguration = getConfiguration(element)
 
     const button = element.querySelector('[data-session-timeout-extend]');
-    validateConfig(resolvedConfiguration, button, options.extendSession);
+    validateConfig(resolvedConfiguration, button, options.extendSession, options.syncAcrossTabs);
 
     dialog = element;
     config = resolvedConfiguration;
@@ -396,7 +401,9 @@ export function initSessionTimeout(element, options = {}) {
     controller = newController;
 
     countdowns = prepareCountdowns();
-    initaliseChannel();
+    if (options.syncAcrossTabs !== false) {
+        initaliseChannel();
+    }
     addEventListeners();
 
     broadcastExpiryTime();

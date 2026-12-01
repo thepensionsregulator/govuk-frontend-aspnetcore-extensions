@@ -72,6 +72,32 @@ describe('configuration and validation', () => {
         expect(jest.getTimerCount()).toBe(1);
         expect(dialog.querySelector('[data-session-timeout-countdown]')).not.toBeNull();
     });
+
+    test('rejects a missing extension URL when a primary button is present', () => {
+        delete button.dataset.sessionTimeoutExtendUrl;
+
+        expect(() => initialise()).toThrow(Error);
+        expect(jest.getTimerCount()).toBe(0);
+    });
+
+    test('rejects an invalid extension callback', () => {
+        config.extendSession = undefined;
+        expect(() => initialise({ ...config, extendSession })).toThrow(Error);
+        expect(jest.getTimerCount()).toBe(0);
+    });
+
+    test('does not require extension settings without a primary button', () => {
+        button.remove();
+        delete dialog.dataset.extensionMs;
+
+        expect(() => initialise({})).not.toThrow();
+        expect(jest.getTimerCount()).toBe(1);
+    });
+
+    test('rejects a non-boolean syncAcrossTabs option', () => {
+        expect(() => initialise({ ...config, syncAcrossTabs: 'false' })).toThrow('syncAcrossTabs must be a boolean.');
+        expect(jest.getTimerCount()).toBe(0);
+    });
 });
 
 describe('warning and countdown', () => {
@@ -184,6 +210,47 @@ describe('expiry events and navigation', () => {
 });
 
 describe('cross tab syncroisation', () => {
+
+    test.each([undefined, true, false])('syncAcrossTabs %s controls channel use', async (syncAcrossTabs) => {
+        const originalChannel = Object.getOwnPropertyDescriptor(window, 'BroadcastChannel');
+        const channel = {
+            addEventListener: jest.fn(),
+            removeEventListener: jest.fn(),
+            postMessage: jest.fn(),
+            close: jest.fn()
+        };
+        const BroadcastChannel = jest.fn(() => channel);
+        Object.defineProperty(window, 'BroadcastChannel', { configurable: true, writable: true, value: BroadcastChannel });
+
+        try {
+            initialise({ ...config, syncAcrossTabs });
+            jest.advanceTimersByTime(config.timeoutMs - config.warningMs);
+            button.click();
+            await Promise.resolve();
+
+            expect(config.extendSession).toHaveBeenCalledTimes(1);
+            expect(controller.expiryTime).toBe(Date.now() + config.extensionMs);
+            if (syncAcrossTabs === false) {
+                expect(BroadcastChannel).not.toHaveBeenCalled();
+            } else {
+                expect(BroadcastChannel).toHaveBeenCalledWith('tpr-session-timeout');
+                expect(channel.addEventListener).toHaveBeenCalledWith('message', expect.any(Function));
+                expect(channel.postMessage).toHaveBeenCalledTimes(2);
+                const laterExpiry = controller.expiryTime + 60000;
+                channel.addEventListener.mock.calls[0][1]({ data: { expiriryTime: laterExpiry } });
+                expect(controller.expiryTime).toBe(laterExpiry);
+                expect(channel.postMessage).toHaveBeenCalledTimes(2);
+            }
+        } finally {
+            controller?.destroy();
+            controller = undefined;
+            if (originalChannel) {
+                Object.defineProperty(window, 'BroadcastChannel', originalChannel);
+            } else {
+                delete window.BroadcastChannel;
+            }
+        }
+    });
 
     test.each([
         ['timeoutMs', 0, true],

@@ -1,8 +1,7 @@
 # TPR session timeout
 
-The session timeout component displays a warning before a user's session expires. You can show a countdown, let the user extend their session, and redirect them when the session expires.
-
-Your application must provide the session-extension and sign-out endpoints. The component does not manage the server session.
+The session timeout component displays a warning before a user's session expires. You can show a countdown, let the user extend their session, carry out a secondary action such as signing out
+and the option to redirect them when the session expires.
 
 ## Example
 
@@ -17,8 +16,8 @@ Pass a `TprSessionTimeOutModel` to the `TPR/TPRSessionTimeOutWarning` partial vi
         Content = new SessionTimeoutContent
         {
             MessageKey = "default",
-		Title = "Your session is about to expire",
-		Content = "Your session will end in {remainingTime}. Select continue to keep working, or sign out.",
+		    Title = "Your session is about to expire",
+		    Content = "Your session will end in {remainingTime}. Select continue to keep working, or sign out.",
             DisplayPrimaryAction = true,
             PrimaryActionText = "Continue",
             PrimaryActionUrl = "/session/extend",
@@ -42,7 +41,7 @@ Pass a `TprSessionTimeOutModel` to the `TPR/TPRSessionTimeOutWarning` partial vi
 Set `RemainingTime` to the actual time remaining in the user's session when the component is initialised.
 
 ## Client-side support
-Add the following script after the component to enable the warning and countdown. The `extendSession` callback receives the configured `PrimaryActionUrl` and uses it to request more time.
+Add the following script after the component to enable the warning and countdown. It reads `PrimaryActionUrl` from the primary button's `data-session-timeout-extend-url` attribute to request more time.
 
 ```razor
 @Html.AntiForgeryToken()
@@ -51,9 +50,10 @@ Add the following script after the component to enable the warning and countdown
     import { initSessionTimeout } from '/ThePensionsRegulator.Frontend/js/tpr-session-timeout-message.js';
 
     const dialog = document.querySelector('[data-module="tpr-session-timeout"]');
+    const primaryAction = dialog.querySelector('[data-session-timeout-extend]');
     const timeout = initSessionTimeout(dialog, {
-        extendSession: async (url) => {
-            const response = await fetch(url, {
+        extendSession: async () => {
+            const response = await fetch(primaryAction.dataset.sessionTimeoutExtendUrl, {
                 method: 'POST',
                 redirect: 'error',
                 headers: {
@@ -66,6 +66,28 @@ Add the following script after the component to enable the warning and countdown
 </script>
 ```
 
+### Cross-tab synchronisation
+
+The component synchronises expiry times across tabs by default using `BroadcastChannel`. To disable this, set `syncAcrossTabs` to `false` when initialising it:
+
+```javascript
+const timeout = initSessionTimeout(dialog, {
+    syncAcrossTabs: false,
+    extendSession: async () => {
+        const response = await fetch(primaryAction.dataset.sessionTimeoutExtendUrl, {
+            method: 'POST',
+            redirect: 'error',
+            headers: {
+                RequestVerificationToken: document.querySelector('input[name="__RequestVerificationToken"]').value
+            }
+        });
+        return response.ok;
+    }
+});
+```
+
+With synchronisation disabled, extending the session in one tab does not update the countdown in other tabs.
+
 
 ## Customising the message
 
@@ -73,7 +95,7 @@ Add `{remainingTime}` to `Content` wherever you want the countdown to appear.
 
 Use `ContentHtml` instead of `Content` for rich text. 
 
-The countdown displays rounded-up minutes, then seconds for the final minute. Leave out the placeholder if you do not want to show a countdown.
+The countdown displays rounded-up minutes, then seconds for the final minute. The placeholder can be omitted if no countdown is required.
 
 ## Handling expiry
 
@@ -88,7 +110,7 @@ dialog.addEventListener('tpr-session-timeout:expired', (event) => {
 });
 ```
 
-The dialog stays on the page when the countdown reaches zero.
+The dialog then stays on the page when the countdown reaches zero.
 
 ## Selecting a message
 

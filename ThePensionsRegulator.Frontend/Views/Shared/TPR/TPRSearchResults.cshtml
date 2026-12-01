@@ -1,0 +1,21 @@
+@using ThePensionsRegulator.Frontend.Models
+@addTagHelper *, ThePensionsRegulator.Frontend
+@model TprSearchResultsModel
+
+<tpr-search-results popular-content-url="@Model.PopularContentUrl" content-by-id-url="@Model.ContentByIdUrl" search-content-url="@Model.SearchContentUrl">
+
+    <tpr-search-results-input heading-level=@Model.HeadingLevel govuk-heading-class="@Model.HeadingClass">@Model.Title</tpr-search-results-input>
+
+    <tpr-search-results-footer-links>
+
+        @if (Model.FooterLinksNameAndUrl is not null && Model.FooterLinksNameAndUrl.Count > 0)
+        {
+            @foreach (var link in Model.FooterLinksNameAndUrl)
+            {
+                <a href="@link.Value">@link.Key</a>
+            }
+        }
+
+    </tpr-search-results-footer-links>
+
+</tpr-search-results>

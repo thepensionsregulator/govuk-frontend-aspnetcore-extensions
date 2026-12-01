@@ -17,8 +17,7 @@ jest.unstable_mockModule(
         ensureErrorSummary,
         updateErrorSummary,
         updateTitle,
-	}),
-	{ virtual: true }
+	})
 );
 
 const {

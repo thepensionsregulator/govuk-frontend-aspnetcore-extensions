@@ -1,6 +1,13 @@
 export const manifests: Array<UmbExtensionManifest> = [
     {
         type: 'blockEditorCustomView',
+        alias: 'ThePensionsRegulator.GovUk.Frontend.Umbraco.BlockEditorViews.tprAddressLookup',
+        name: "Block editor custom view for 'Address lookup' blocks",
+        element: () => import('./blocks/views/tpr-address-lookup'),
+        forContentTypeAlias: 'tprAddressLookup'
+    },
+    {
+        type: 'blockEditorCustomView',
         alias: 'ThePensionsRegulator.GovUk.Frontend.Umbraco.BlockEditorViews.tprBackToMenu',
         name: "Block editor custom view for 'Back to menu' blocks",
         element: () => import('./blocks/views/tpr-back-to-menu'),

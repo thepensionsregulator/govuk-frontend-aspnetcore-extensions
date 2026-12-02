@@ -134,7 +134,7 @@ describe("renderConfirmedAddress", () => {
         }
     });
 
-    it("should omit hidden inputs for absent optional values", () => {
+    it("should omit hidden inputs for absent optional values, apart from countryId", () => {
         const address: ConfirmedAddress = {
             addressLine1: "10 High Street",
             postcode: "SW1A 2AA",
@@ -147,7 +147,52 @@ describe("renderConfirmedAddress", () => {
         expect(component.querySelector("#addressLine3")).toBeNull();
         expect(component.querySelector("#postTown")).toBeNull();
         expect(component.querySelector("#postCounty")).toBeNull();
-        expect(component.querySelector("#countryId")).toBeNull();
+        expect(component.querySelector("#countryId")).not.toBeNull();
+    });
+
+    it("should create a hidden input for countryId with the value 'GB' if the countryId is not provided in the address and countries are not specified", () => {
+        const address: ConfirmedAddress = {
+            addressLine1: "10 High Street",
+            postcode: "SW1A 2AA",
+            uprn: "100000000001"
+        };
+
+        const component = renderConfirmedAddress({address, onBackToSearchRequested: jest.fn(), fields, content });
+        const countryInput = component.querySelector<HTMLInputElement>("#countryId");
+        expect(countryInput).not.toBeNull();
+        expect(countryInput).toHaveValue("GB");
+    });
+
+    it("should create a hidden input for countryId with the value for 'United Kingdom' if the countryId is not provided in the address and countries include 'United Kingdom'", () => {
+        const address: ConfirmedAddress = {
+            addressLine1: "10 High Street",
+            postcode: "SW1A 2AA",
+            uprn: "100000000001"
+        };
+
+        const countries = [{ name: "United Kingdom", value: "UK" }];
+
+        const component = renderConfirmedAddress({address, onBackToSearchRequested: jest.fn(), fields, content, countries });
+        const countryInput = component.querySelector<HTMLInputElement>("#countryId");
+        expect(countryInput).not.toBeNull();
+        expect(countryInput).toHaveValue("UK");
+    });
+
+    it("should create a hidden input for countryId with the value for the country selected in the countries list", () => {
+        const address: ConfirmedAddress = {
+            addressLine1: "10 High Street",
+            postcode: "SW1A 2AA",
+            uprn: "100000000001",
+            countryName: "France",
+            countryId: "FR"
+        };
+
+        const countries = [{ name: "France", value: "FR" }];
+
+        const component = renderConfirmedAddress({address, onBackToSearchRequested: jest.fn(), fields, content, countries });
+        const countryInput = component.querySelector<HTMLInputElement>("#countryId");
+        expect(countryInput).not.toBeNull();
+        expect(countryInput).toHaveValue("FR");
     });
 
     it("omits the change-address action when no callback is supplied", () => {

@@ -66,9 +66,25 @@ Add the following script after the component to enable the warning and countdown
 </script>
 ```
 
+initSessionTimeout returns a session timeout instance with the following members:
+
+- expiryTime - The current expiry time. Can be read or updated; updating it resets the countdown to the new expiry time.
+- destroy() - Stops the session timeout instance and removes its timers and event listeners.
+For example:
+
+```javascript
+const timeout = initSessionTimeout(dialog,{
+                    extendSession: myExtentionFunction()
+                });
+
+const currentExpiry = timeout.expiryTime;
+timeout.expiryTime = confirmedExpiryTime;
+timeout.destroy();
+```
+
 ### Cross-tab synchronisation
 
-The component synchronises expiry times across tabs by default using `BroadcastChannel`. To disable this, set `syncAcrossTabs` to `false` when initialising it:
+The component synchronises expiry times across tabs by default using `BroadcastChannel`, ensuring that session extensions and new sessions accurately update the component’s timer. To disable this, set `syncAcrossTabs` to `false` when initialising it:
 
 ```javascript
 const timeout = initSessionTimeout(dialog, {

@@ -1,6 +1,4 @@
 ﻿
-"use strict";
-
 const PLACEHOLDER = '{remainingTime}';
 const ONE_SECOND_MS = 1000;
 const SECONDS_PER_MINUTE = 60;
@@ -14,7 +12,7 @@ let countdowns = [];
 let expiryTime;
 let timer;
 let channel;
-let controller;
+let currentInstance;
 
 let isExtending = false;
 let isExpired = false;
@@ -162,7 +160,7 @@ function updateCountdowns(remainingTimeMs) {
 }
 
 function update() {
-    if (!controller) return
+    if (!currentInstance) return
 
     clearTimeout(timer);
 
@@ -218,7 +216,7 @@ function handleExpiry() {
 
 function setExpiryTime(newExpiryTime, broadcast = true)
 {
-    if (!controller) return;
+    if (!currentInstance) return;
 
     if (!Number.isFinite(newExpiryTime)) { throw new TypeError('expiryTime must be a finite number.'); }
 
@@ -243,11 +241,11 @@ function setExtentionInProgress(inProgress) {
 }
 
 async function handleExtension() {
-    const cannotExtend = !controller || isExtending || isExpired;
+    const cannotExtend = !currentInstance || isExtending || isExpired;
 
     if (cannotExtend) return;
 
-    const activeController = controller;
+    const requestInstance = currentInstance;
 
    setExtentionInProgress(true);
 
@@ -256,7 +254,7 @@ async function handleExtension() {
 
         const sessoionExtended = await extendSessionCallback(extentionUrl);                           
 
-        const componentHasChanged = controller !== activeController;
+        const componentHasChanged = currentInstance !== requestInstance;
 
         if (componentHasChanged || isExpired) return;
 
@@ -266,11 +264,11 @@ async function handleExtension() {
 
         setExpiryTime(newExpiryTime);
     } catch (error) {
-        if (controller === activeController) {
+        if (currentInstance === requestInstance) {
             handleExtentionError(error);
         }
     } finally {
-        if (controller === activeController) {
+        if (currentInstance === requestInstance) {
             setExtentionInProgress(false);
         }
     }
@@ -335,9 +333,9 @@ function removeEventListeners() {
 
 /*Clean up*/
 function destroy() {
-    if (!controller) return;
+    if (!currentInstance) return;
 
-    controller = undefined;
+    currentInstance = undefined;
     clearTimeout(timer);
 
     removeEventListeners();
@@ -360,11 +358,11 @@ function destroy() {
 }
 
 export function initSessionTimeout(element, options = {}) {
-    if (controller){
+    if (currentInstance){
         if (dialog !== element) {
             throw new Error('Only one seesion timeout is supported per page');
         }
-        return controller;
+        return currentInstance;
     }
 
     const resolvedConfiguration = getConfiguration(element)
@@ -379,26 +377,26 @@ export function initSessionTimeout(element, options = {}) {
 
     expiryTime = getExpiryTime(config.timeoutMs);
 
-    const newController = {
+    const instance = {
         get expiryTime() {
-            if (controller === newController) {
+            if (currentInstance === instance) {
                 return expiryTime;
             }
         },
         set expiryTime(newExpiryTime) {
-            if (controller === newController) {
+            if (currentInstance === instance) {
                 setExpiryTime(newExpiryTime)
             }
         },
 
         destroy() {
-            if (controller === newController) {
+            if (currentInstance === instance) {
                 destroy();
             }
         }
     };
 
-    controller = newController;
+    currentInstance = instance;
 
     countdowns = prepareCountdowns();
     if (options.syncAcrossTabs !== false) {
@@ -409,5 +407,5 @@ export function initSessionTimeout(element, options = {}) {
     broadcastExpiryTime();
     update();
 
-    return newController;
+    return instance;
 }

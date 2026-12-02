@@ -2,7 +2,7 @@
 
 namespace ThePensionsRegulator.Frontend.Models
 {
-    public class SessionTimeoutContent
+    public class TprSessionTimeoutContent
     {
         public virtual string? MessageKey { get; set; }
         public virtual string? Title { get; set; }

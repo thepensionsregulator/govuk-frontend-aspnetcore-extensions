@@ -21,7 +21,7 @@
     var selected = TprSessionTimeOutMessageSelector.SelectByKey(messages, selectedMessageKey);
     if (selected is not null)
     {
-        selected.Settings = new SessionTimeoutSettings
+        selected.Settings = new TprSessionTimeoutSettings
         {
             RemainingTime = TimeSpan.FromSeconds(125),
             ExtensionLength = TimeSpan.FromMinutes(3),

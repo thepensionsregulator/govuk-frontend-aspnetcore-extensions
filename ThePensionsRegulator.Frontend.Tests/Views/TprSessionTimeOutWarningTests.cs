@@ -13,7 +13,7 @@ namespace ThePensionsRegulator.Frontend.Tests.Views
         [Theory]
         [InlineData(125000.5, "125000.5")]
         [InlineData(1800000, "1800000")]
-        public async Task Render_ShouldIncludeRuntimeSettings_FromSessionTimeoutSettings(
+        public async Task Render_ShouldIncludeRuntimeSettings_FromTprSessionTimeoutSettings(
             double remainingMilliseconds,
             string expectedRemainingMilliseconds)
         {

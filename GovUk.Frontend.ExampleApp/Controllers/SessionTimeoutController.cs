@@ -20,7 +20,7 @@ namespace GovUk.Frontend.ExampleApp.Controllers
                 return NotFound();
             }
 
-            message.Settings = new SessionTimeoutSettings
+            message.Settings = new TprSessionTimeoutSettings
             {
                 RemainingTime = TimeSpan.FromSeconds(125),
                 ExtensionLength = TimeSpan.FromMinutes(3),

@@ -13,7 +13,7 @@ Pass a `TprSessionTimeOutModel` to the `TPR/TPRSessionTimeOutWarning` partial vi
 @{
 	var message = new TprSessionTimeOutModel
 	{
-        Content = new SessionTimeoutContent
+        Content = new TprSessionTimeoutContent
         {
             MessageKey = "default",
 		    Title = "Your session is about to expire",
@@ -25,7 +25,7 @@ Pass a `TprSessionTimeOutModel` to the `TPR/TPRSessionTimeOutWarning` partial vi
             SecondaryActionText = "Sign out",
             SecondaryActionUrl = "/sign-out"
         },
-		Settings = new SessionTimeoutSettings
+		Settings = new TprSessionTimeoutSettings
 		{
 			RemainingTime = TimeSpan.FromMinutes(20),
 			ExtensionLength = TimeSpan.FromMinutes(20),
@@ -149,10 +149,10 @@ Matching is case-insensitive. If no key matches, the first non-null message is r
 
 | Property | Type | Description |
 | --- | --- | --- |
-| `Content` | `SessionTimeoutContent?` | Message text and buttons. |
-| `Settings` | `SessionTimeoutSettings?` | Session timings and expiry destination. |
+| `Content` | `TprSessionTimeoutContent` | Message text and buttons. |
+| `Settings` | `TprSessionTimeoutSettings` | Session timings and expiry destination. |
 
-### `SessionTimeoutContent`
+### `TprSessionTimeoutContent`
 
 | Property | Type | Description |
 | --- | --- | --- |
@@ -167,7 +167,7 @@ Matching is case-insensitive. If no key matches, the first non-null message is r
 | `SecondaryActionText` | `string?` | Secondary link label. |
 | `SecondaryActionUrl` | `string?` | Secondary link destination. |
 
-### `SessionTimeoutSettings`
+### `TprSessionTimeoutSettings`
 
 | Property | Type | Description |
 | --- | --- | --- |

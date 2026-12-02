@@ -19,6 +19,8 @@
     "postcss": "^8.5.10",
     "js-yaml": "^4.2.0",
     "markdown-it": "^14.2.0",
-    "ws": "^7.5.11"
+    "ws": "^7.5.11",
+    "@hey-api/openapi-ts": "^0.97.3",
+    "cross-spawn":  "^7.1.0"
   }
 }

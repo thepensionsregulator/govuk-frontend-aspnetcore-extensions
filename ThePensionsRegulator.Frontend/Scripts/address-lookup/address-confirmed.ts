@@ -71,11 +71,15 @@ function createHiddenAddressInputs(address: ConfirmedAddress, fields: AddressFie
         const field = fields[key];
         if (key == "countryId") {
             const countryIdValue = address[key] ?? getDefaultCountryId(countries);
-            const countryInput = createHiddenInput(key, key, countryIdValue)
+            const countryInput = createHiddenInput(key, field?.name ?? key, countryIdValue)
             inputs.push(countryInput);
         }
         else if (field && address[key]) {
-            const input = createHiddenInput(key, field.name, address[key] ?? "")
+            let inputValue = address[key] ?? "";
+            if (key !== "postcode" && key !== "uprn") {
+                inputValue = toTitleCase(inputValue);
+            }
+            const input = createHiddenInput(key, field.name, inputValue)
             inputs.push(input);
         }
     });

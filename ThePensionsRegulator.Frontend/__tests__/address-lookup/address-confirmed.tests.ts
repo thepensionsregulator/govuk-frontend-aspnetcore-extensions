@@ -134,6 +134,52 @@ describe("renderConfirmedAddress", () => {
         }
     });
 
+    it("should create hidden inputs with values in TitleCase", () => {
+        const lowercaseAddress : ConfirmedAddress = {
+            addressLine1: "flat 2",
+            addressLine2: "10 high street",
+            addressLine3: "west end",
+            postTown: "london",
+            postCounty: "greater london",
+            countryId: "GB",
+            postcode: "SW1A 2AA",
+            uprn: "100000000001"
+        };
+        const uppercaseAddress : ConfirmedAddress = {
+            addressLine1: "FLAT 2",
+            addressLine2: "10 HIGH STREET",
+            addressLine3: "WEST END",
+            postTown: "LONDON",
+            postCounty: "GREATER LONDON",
+            countryId: "GB",
+            postcode: "SW1A 2AA",
+            uprn: "100000000001"
+        };
+        const expectedTitleCaseAddress: ConfirmedAddress = {
+            addressLine1: "Flat 2",
+            addressLine2: "10 High Street",
+            addressLine3: "West End",
+            postTown: "London",
+            postCounty: "Greater London",
+            countryId: "GB",
+            postcode: "SW1A 2AA",
+            uprn: "100000000001"
+        };
+
+        const lowercaseProvidedComponent = renderConfirmedAddress({address: lowercaseAddress, onBackToSearchRequested: jest.fn(), fields, content });
+        const uppercaseProvidedComponent = renderConfirmedAddress({address: uppercaseAddress, onBackToSearchRequested: jest.fn(), fields, content });
+        for (const [id, value] of Object.entries(expectedTitleCaseAddress)) {
+            const input = lowercaseProvidedComponent.querySelector<HTMLInputElement>(`#${id}`);
+            expect(input).toHaveValue(value);
+            expect(input).toHaveAttribute("type", "hidden");
+        }
+        for (const [id, value] of Object.entries(expectedTitleCaseAddress)) {
+            const input = uppercaseProvidedComponent.querySelector<HTMLInputElement>(`#${id}`);
+            expect(input).toHaveValue(value);
+            expect(input).toHaveAttribute("type", "hidden");
+        }
+    });
+
     it("should omit hidden inputs for absent optional values, apart from countryId", () => {
         const address: ConfirmedAddress = {
             addressLine1: "10 High Street",
@@ -215,12 +261,12 @@ describe("renderConfirmedAddress", () => {
         expect(component.querySelector("#postcode")).toBeNull();
     });
 
-    it("title-cases the displayed address but preserves postcode casing and submitted values", () => {
+    it("title-cases the displayed address and title-cases submitted values, preserving postcode casing", () => {
         const address = { addressLine1: "10 HIGH STREET", postTown: "LONDON", postcode: "SW1A 2AA" };
         const component = renderConfirmedAddress({ address, fields, content });
 
         expect(component.querySelector("p")).toHaveTextContent("10 High StreetLondonSW1A 2AA");
-        expect(component.querySelector("#addressLine1")).toHaveValue("10 HIGH STREET");
+        expect(component.querySelector("#addressLine1")).toHaveValue("10 High Street");
         expect(component.querySelector("#postcode")).toHaveValue("SW1A 2AA");
     });
 });

@@ -42,9 +42,6 @@ namespace GovUk.Frontend.ExampleApp.Controllers
                 DisplayPrimaryAction = true,
                 PrimaryActionText = "Continue",
                 PrimaryActionUrl = "/session/extend",
-                DisplaySecondaryAction = true,
-                SecondaryActionText = "Sign out",
-                SecondaryActionUrl = "/sessiontimeout"
                 },
                 Settings = new()
             },

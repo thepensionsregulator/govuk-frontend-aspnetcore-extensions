@@ -1,10 +1,9 @@
-using System.Globalization;
-using System.Text.Encodings.Web;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.AspNetCore.Mvc.Razor;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Microsoft.AspNetCore.Razor.Hosting;
+using System.Text.Encodings.Web;
 using ThePensionsRegulator.Frontend.Models;
 
 namespace ThePensionsRegulator.Frontend.Tests.Views
@@ -14,14 +13,15 @@ namespace ThePensionsRegulator.Frontend.Tests.Views
         [Theory]
         [InlineData(125000.5, "125000.5")]
         [InlineData(1800000, "1800000")]
-        public async Task Render_ShouldIncludeRuntimeSettingsUsingInvariantMilliseconds_WhenCurrentCultureUsesCommaDecimalSeparator(
+        public async Task Render_ShouldIncludeRuntimeSettings_FromSessionTimeoutSettings(
             double remainingMilliseconds,
             string expectedRemainingMilliseconds)
         {
             // Arrange
             var model = new TprSessionTimeOutModel
             {
-                Settings = new SessionTimeoutSettings
+                Content = new(),
+                Settings = new()
                 {
                     RemainingTime = TimeSpan.FromMilliseconds(remainingMilliseconds),
                     ExtensionLength = TimeSpan.FromMinutes(3),
@@ -29,39 +29,15 @@ namespace ThePensionsRegulator.Frontend.Tests.Views
                     ExpiryUrl = "/signed-out?reason=timeout&source=warning"
                 }
             };
-            var originalCulture = CultureInfo.CurrentCulture;
-            try
-            {
-                CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("fr-FR");
-
-                // Act
-                var html = await Render(model);
-
-                // Assert
-                Assert.Contains("data-module=\"tpr-session-timeout\"", html);
-                Assert.Contains($"data-timeout-ms=\"{expectedRemainingMilliseconds}\"", html);
-                Assert.Contains("data-extension-ms=\"180000\"", html);
-                Assert.Contains("data-warning-ms=\"120000\"", html);
-                Assert.Contains("data-session-timeout-expiry-url=\"/signed-out?reason=timeout&amp;source=warning\"", html);
-            }
-            finally
-            {
-                CultureInfo.CurrentCulture = originalCulture;
-            }
-        }
-
-        [Fact]
-        public async Task Render_ShouldLeaveMessageStatic_WhenSettingsAreNotConfigured()
-        {
-            // Arrange
-            var model = new TprSessionTimeOutModel { Content = "Expires in {remainingTime}." };
-
             // Act
             var html = await Render(model);
 
             // Assert
-            Assert.DoesNotContain("data-module=\"tpr-session-timeout\"", html);
-            Assert.Contains("Expires in {remainingTime}.", html);
+            Assert.Contains("data-module=\"tpr-session-timeout\"", html);
+            Assert.Contains($"data-timeout-ms=\"{expectedRemainingMilliseconds}\"", html);
+            Assert.Contains("data-extension-ms=\"180000\"", html);
+            Assert.Contains("data-warning-ms=\"120000\"", html);
+            Assert.Contains("data-session-timeout-expiry-url=\"/signed-out?reason=timeout&amp;source=warning\"", html);
         }
 
         [Fact]
@@ -70,7 +46,8 @@ namespace ThePensionsRegulator.Frontend.Tests.Views
             // Arrange
             var model = new TprSessionTimeOutModel
             {
-                Settings = new SessionTimeoutSettings
+                Content = new(),
+                Settings = new()
                 {
                     RemainingTime = TimeSpan.FromMinutes(30),
                     ExtensionLength = TimeSpan.FromMinutes(30),

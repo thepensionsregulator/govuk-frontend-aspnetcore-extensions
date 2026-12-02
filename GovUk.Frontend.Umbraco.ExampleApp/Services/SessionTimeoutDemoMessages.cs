@@ -36,14 +36,15 @@ namespace GovUk.Frontend.Umbraco.ExampleApp.Services
                     {
                         MessageKey = content.Value<string>(publishedValueFallback, TprPropertyAliases.SessionTimeoutMessageKey),
                         Title = content.Value<string>(publishedValueFallback, TprPropertyAliases.SessionTimeoutTitle),
-                        ContentHtml = richText is null ? null : new HtmlString(richText.ToHtmlString()),
+                        MessageHtml = richText is null ? null : new HtmlString(richText.ToHtmlString()),
                         DisplayPrimaryAction = !string.IsNullOrWhiteSpace(primaryActionText),
                         PrimaryActionText = primaryActionText,
                         PrimaryActionUrl = !string.IsNullOrWhiteSpace(primaryActionLink?.Url) ? primaryActionLink.Url : "/extend-session",
                         DisplaySecondaryAction = !string.IsNullOrWhiteSpace(secondaryActionText),
                         SecondaryActionText = secondaryActionText,
                         SecondaryActionUrl = secondaryActionLink?.Url
-                    } 
+                    },
+                    Settings = new()
                 });
             }
 

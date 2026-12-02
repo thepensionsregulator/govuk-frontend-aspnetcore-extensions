@@ -2,7 +2,7 @@
 {
     public class TprSessionTimeOutModel
     {
-        public virtual SessionTimeoutContent? Content { get; set; }
-        public virtual SessionTimeoutSettings? Settings { get; set; }
+        public required virtual SessionTimeoutContent Content { get; set; }
+        public required virtual SessionTimeoutSettings Settings { get; set; }
     }
 }

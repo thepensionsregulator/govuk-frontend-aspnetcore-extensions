@@ -9,15 +9,17 @@
         data-extension-ms="@Model.Settings?.ExtensionLength.TotalMilliseconds.ToString(CultureInfo.InvariantCulture)"
         data-warning-ms="@Model.Settings?.WarningBeforeExpiry.TotalMilliseconds.ToString(CultureInfo.InvariantCulture)"
         data-session-timeout-expiry-url="@Model.Settings?.ExpiryUrl">
+        @if(Model.Content.Title != null){
     <h2 id="tpr-session-timeout-title" class="govuk-heading-m">@Model.Content.Title</h2>
-    <div id="tpr-session-timeout-description" class="govuk-body" data-session-timeout-content>
-        @if (Model.Content.ContentHtml is not null)
-        {
-            @Model.Content.ContentHtml
         }
-        else if (!string.IsNullOrWhiteSpace(Model.Content.Content))
+    <div id="tpr-session-timeout-description" class="govuk-body" data-session-timeout-content>
+        @if (Model.Content.MessageHtml is not null)
         {
-            <p>@Model.Content.Content</p>
+            @Model.Content.MessageHtml
+        }
+        else if (!string.IsNullOrWhiteSpace(Model.Content.Message))
+        {
+            <p>@Model.Content.Message</p>
         }
     </div>
         @if (Model.Content.DisplayPrimaryAction && !string.IsNullOrWhiteSpace(Model.Content.PrimaryActionText))

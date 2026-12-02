@@ -251,15 +251,6 @@ describe('cross tab syncroisation', () => {
             }
         }
     });
-
-    test.each([
-        ['timeoutMs', 0, true],
-        ['timeoutMs', -1, false],
-
-    ])('cross tab sessions should recive extention', (name, successfulExtention) => {
-
-        successfulExtention ? expect() : expect();
-    });
 });
 
 describe('initialisation and destruction', () => {

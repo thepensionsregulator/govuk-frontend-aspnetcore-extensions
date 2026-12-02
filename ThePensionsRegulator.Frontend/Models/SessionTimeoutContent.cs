@@ -6,8 +6,8 @@ namespace ThePensionsRegulator.Frontend.Models
     {
         public virtual string? MessageKey { get; set; }
         public virtual string? Title { get; set; }
-        public virtual string? Content { get; set; }
-        public virtual IHtmlContent? ContentHtml { get; set; }
+        public virtual string? Message { get; set; }
+        public virtual IHtmlContent? MessageHtml { get; set; }
         public virtual bool DisplayPrimaryAction { get; set; }
         public virtual string? PrimaryActionText { get; set; }
         public virtual string? PrimaryActionUrl { get; set; }

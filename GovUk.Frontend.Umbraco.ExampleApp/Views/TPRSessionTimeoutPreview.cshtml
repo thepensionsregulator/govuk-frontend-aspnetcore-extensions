@@ -27,27 +27,12 @@
         };
     }
 }
-
-<div class="govuk-width-container">
-    <p class="govuk-body">
-        <a class="govuk-link" href="/session-timeout">Back to session-timeout variants</a>
-    </p>
     @if (selected != null)
     {
-        <h1 class="govuk-heading-l">Session timeout preview</h1>
-        <p class="govuk-body">The warning will appear after 5 seconds, with 2 minutes remaining. It displays 2 minutes for a full minute. When 1 minute remains, it switches to 60 seconds and counts down to zero.</p>
-        <p class="govuk-body">Continuing simulates a successful extension to 3 minutes; the warning will appear again with 2 minutes remaining.</p>
-        <p class="govuk-body">This preview does not extend a real session. When the countdown reaches zero, you will return to the session-timeout examples page.</p>
+        <partial name="GOVUK/BlockList" model="Model.Blocks" />
         <partial name="TPR/TPRSessionTimeOutWarning" model="selected" />
     }
-    else
-    {
-        <div class="govuk-warning-text">
-            <span class="govuk-warning-text__icon" aria-hidden="true">!</span>
-            <strong class="govuk-warning-text__text"><span class="govuk-warning-text__assistive">Warning</span> No session-timeout message variants are configured.</strong>
-        </div>
-    }
-</div>
+
 
 @section scripts {
     <script src="~/js/session-timeout-preview.js" type="module" asp-append-version="true"></script>

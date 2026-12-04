@@ -116,7 +116,8 @@ export function createAddressLookup(options: AddressLookupOptions) : AddressLook
                     address: state.address,
                     fields,
                     content,
-                    onBackToSearchRequested: state.sameAsPrimary ? undefined : () => stateMachine.dispatch({ status: "back-to-search-requested" })
+                    onBackToSearchRequested: state.sameAsPrimary ? undefined : () => stateMachine.dispatch({ status: "back-to-search-requested" }),
+                    countries: options.countries
                 });
                 stateContainer.appendChild(confirmedView);
                 const confirmedParagraph = confirmedView.querySelector<HTMLParagraphElement>("p");

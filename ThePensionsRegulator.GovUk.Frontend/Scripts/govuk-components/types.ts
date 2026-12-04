@@ -5,6 +5,13 @@ export interface ButtonOptions {
   type: HTMLButtonElement["type"];
 }
 
+export interface LinkOptions {
+  labelText: string;
+  variant?: "back";
+  href?: string;
+  attributes?: Record<string, string>;
+}
+
 type FormControl =
     | HTMLInputElement
     | HTMLSelectElement
@@ -22,7 +29,7 @@ export interface HintOptions {
 }
 
 export type FormControlWidth = 
-    |"xx-small" 
+    | "xx-small" 
     | "x-small" 
     | "small" 
     | "medium"
@@ -48,7 +55,7 @@ export interface TextInputFormGroupOptions {
 export interface FormGroupOptions {
     control: FormControl,
     label: HTMLLabelElement,
-  hint?: HTMLDivElement,
+    hint?: HTMLDivElement,
 }
 
 export interface Option {
@@ -80,4 +87,8 @@ export interface FieldsetOptions {
     legendSize?: LegendSize;
     children: HTMLElement[];
     attributes?: Record<string, string>;
+}
+
+export interface FieldsetFormGroupOptions extends FieldsetOptions {
+    id: string;
 }

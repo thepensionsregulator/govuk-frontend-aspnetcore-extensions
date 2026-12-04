@@ -1,0 +1,63 @@
+@using ThePensionsRegulator.Frontend.Umbraco
+@using ThePensionsRegulator.GovUk.Frontend.Umbraco
+@using ThePensionsRegulator.Umbraco.Core
+@using ThePensionsRegulator.Umbraco.Core.Blocks
+@using Umbraco.Cms.Core.Models.Blocks
+@using Umbraco.Extensions
+@addTagHelper *, ThePensionsRegulator.Frontend
+@inherits Umbraco.Cms.Web.Common.Views.UmbracoViewPage<IOverridableBlockReference<IOverridablePublishedElement,IOverridablePublishedElement>>;
+
+@{
+    var outerCssClasses = Model.Settings?.Value<string>(PropertyAliases.CssClasses);
+    var timelineItems = Model.Content.Value<IEnumerable<BlockListItem>>(TprPropertyAliases.TimelineBlockList);
+    var timelineHeadingLevel = Model.Settings?.Value<string>(TprPropertyAliases.TimelineHeadingLevel) switch
+    {
+        "Heading 1" => 1,
+        "Heading 2" => 2,
+        "Heading 3" => 3,
+        "Heading 4" => 4,
+        "Heading 5" => 5,
+        "Heading 6" => 6,
+        _ => 2
+    };
+    var timelineHideTail = Model.Settings?.Value<bool>(TprPropertyAliases.TimelineHideTail) ?? false;
+}
+
+<tpr-timeline heading-level="@timelineHeadingLevel" hide-tail="@timelineHideTail" class="@outerCssClasses">
+
+    @if (timelineItems is not null)
+    {
+        @foreach (var item in timelineItems)
+        {
+            var itemDate = item.Content.Value<DateTime>(TprPropertyAliases.TimelineItemDate).ToString("d MMMM yyyy");
+            var itemHeading = item.Content.Value<string>(TprPropertyAliases.TimelineItemHeading);
+            var itemContent = item.Content.Value<string>(TprPropertyAliases.TimelineItemContent);
+            var itemColour = item.Settings?.Value<string>(TprPropertyAliases.TimelineItemColour) switch
+            {
+                "Orange" => "tpr-timeline__item--orange",
+                "Red" => "tpr-timeline__item--red",
+                _ => null
+            };
+            var itemDateSize = item.Settings?.Value<string>(TprPropertyAliases.TimelineItemDateSize) switch
+            {
+                "Small" => "tpr-timeline__datetime-s",
+                "Medium" => "tpr-timeline__datetime-m",
+                "Large" => "tpr-timeline__datetime-l",
+                _ => null
+            };
+            
+            var innerCssClasses = string.Join(" ", new[] { itemColour, itemDateSize, item.Settings?.Value<string>(PropertyAliases.CssClasses)}.Where(c => !string.IsNullOrWhiteSpace(c)));
+
+            <tpr-timeline-item date="@itemDate" heading="@itemHeading" class="@innerCssClasses">
+
+                <tpr-timeline-item-content>
+
+                    @Html.Raw(itemContent)
+
+                </tpr-timeline-item-content>
+
+            </tpr-timeline-item>
+        }
+    }
+
+</tpr-timeline>

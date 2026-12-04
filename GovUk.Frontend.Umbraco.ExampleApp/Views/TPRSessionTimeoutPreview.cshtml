@@ -1,4 +1,5 @@
 ﻿@using System.Linq
+@using GovUk.Frontend.Umbraco.ExampleApp.Controllers
 @using GovUk.Frontend.Umbraco.ExampleApp.Services
 @using ThePensionsRegulator.Frontend.Services
 @using ThePensionsRegulator.Frontend.Models
@@ -22,8 +23,7 @@
         {
             RemainingTime = TimeSpan.FromSeconds(125),
             ExtensionLength = TimeSpan.FromMinutes(3),
-            WarningBeforeExpiry = TimeSpan.FromMinutes(2),
-            ExpiryUrl = "/session-timeout"
+            WarningBeforeExpiry = TimeSpan.FromMinutes(2)
         };
     }
 }
@@ -33,7 +33,7 @@
         <partial name="TPR/TPRSessionTimeOutWarning" model="selected" />
     }
 
-
+@Html.AntiForgeryToken()
 @section scripts {
     <script src="~/js/session-timeout-preview.js" type="module" asp-append-version="true"></script>
 }

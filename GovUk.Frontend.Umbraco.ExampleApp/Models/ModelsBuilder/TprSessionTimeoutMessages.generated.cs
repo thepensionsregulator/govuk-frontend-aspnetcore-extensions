@@ -22,7 +22,7 @@ namespace Umbraco.Cms.Web.Common.PublishedModels
 	/// <summary>TPR session timeout messages</summary>
 	public partial interface ITprSessionTimeoutMessages : IPublishedElement
 	{
-		/// <summary>Warning messages</summary>
+		/// <summary>Timeout messages</summary>
 		[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Umbraco.ModelsBuilder.Embedded", "")]
 		[global::System.Diagnostics.CodeAnalysis.MaybeNull]
 		global::ThePensionsRegulator.Umbraco.Core.Blocks.OverridableBlockListModel TprSessionTimeoutMessagesBlockList { get; }
@@ -60,14 +60,14 @@ namespace Umbraco.Cms.Web.Common.PublishedModels
 		// properties
 
 		///<summary>
-		/// Warning messages: Configure all available session-timeout warning message variants.
+		/// Timeout messages: Configure all available session-timeout message variants.
 		///</summary>
 		[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Umbraco.ModelsBuilder.Embedded", "")]
 		[global::System.Diagnostics.CodeAnalysis.MaybeNull]
 		[ImplementPropertyType("tprSessionTimeoutMessagesBlockList")]
 		public virtual global::ThePensionsRegulator.Umbraco.Core.Blocks.OverridableBlockListModel TprSessionTimeoutMessagesBlockList => GetTprSessionTimeoutMessagesBlockList(this, _publishedValueFallback);
 
-		/// <summary>Static getter for Warning messages</summary>
+		/// <summary>Static getter for Timeout messages</summary>
 		[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Umbraco.ModelsBuilder.Embedded", "")]
 		[return: global::System.Diagnostics.CodeAnalysis.MaybeNull]
 		public static global::ThePensionsRegulator.Umbraco.Core.Blocks.OverridableBlockListModel GetTprSessionTimeoutMessagesBlockList(ITprSessionTimeoutMessages that, IPublishedValueFallback publishedValueFallback) => that.Value<global::ThePensionsRegulator.Umbraco.Core.Blocks.OverridableBlockListModel>(publishedValueFallback, "tprSessionTimeoutMessagesBlockList");

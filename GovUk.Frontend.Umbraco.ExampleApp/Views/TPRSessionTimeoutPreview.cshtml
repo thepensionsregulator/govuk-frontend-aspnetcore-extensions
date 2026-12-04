@@ -1,11 +1,10 @@
 ﻿@using System.Linq
+@using GovUk.Frontend.Umbraco.ExampleApp.Controllers
 @using GovUk.Frontend.Umbraco.ExampleApp.Services
 @using ThePensionsRegulator.Frontend.Services
+@using ThePensionsRegulator.Frontend.Models
 @using Umbraco.Cms.Core.Models.PublishedContent
-@using Umbraco.Cms.Web.Common
-@using Umbraco.Cms.Web.Common.PublishedModels
 @inherits Umbraco.Cms.Web.Common.Views.UmbracoViewPage<ContentModels.SessionTimeoutPreview>
-@inject UmbracoHelper Umbraco
 @inject IPublishedValueFallback publishedValueFallback
 @using ContentModels = Umbraco.Cms.Web.Common.PublishedModels
 @section head {
@@ -18,25 +17,23 @@
     var selectedMessageKey = Context?.Request?.Query["messageKey"].ToString();
     var messages = SessionTimeoutDemoMessages.GetMessages(settings, publishedValueFallback);
     var selected = TprSessionTimeOutMessageSelector.SelectByKey(messages, selectedMessageKey);
+    if (selected is not null)
+    {
+        selected.Settings = new TprSessionTimeoutSettings
+        {
+            RemainingTime = TimeSpan.FromSeconds(125),
+            ExtensionLength = TimeSpan.FromMinutes(3),
+            WarningBeforeExpiry = TimeSpan.FromMinutes(2)
+        };
+    }
 }
-
-<div class="govuk-width-container">
-    <p class="govuk-body">
-        <a class="govuk-link" href="/session-timeout">Back to session-timeout variants</a>
-    </p>
     @if (selected != null)
     {
+        <partial name="GOVUK/BlockList" model="Model.Blocks" />
         <partial name="TPR/TPRSessionTimeOutWarning" model="selected" />
     }
-    else
-    {
-        <div class="govuk-warning-text">
-            <span class="govuk-warning-text__icon" aria-hidden="true">!</span>
-            <strong class="govuk-warning-text__text"><span class="govuk-warning-text__assistive">Warning</span> No session-timeout message variants are configured.</strong>
-        </div>
-    }
-</div>
 
+@Html.AntiForgeryToken()
 @section scripts {
-    <script src="~/js/session-timeout-demo.js" type="module" asp-append-version="true"></script>
+    <script src="~/js/session-timeout-preview.js" type="module" asp-append-version="true"></script>
 }

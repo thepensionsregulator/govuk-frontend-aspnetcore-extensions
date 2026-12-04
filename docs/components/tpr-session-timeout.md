@@ -16,8 +16,8 @@ Pass a `TprSessionTimeOutModel` to the `TPR/TPRSessionTimeOutWarning` partial vi
         Content = new TprSessionTimeoutContent
         {
             MessageKey = "default",
-		    Title = "Your session is about to expire",
-		    Content = "Your session will end in {remainingTime}. Select continue to keep working, or sign out.",
+            Title = "Your session is about to expire",
+    	    Content = "Your session will end in {remainingTime}. Select continue to keep working, or sign out.",
             DisplayPrimaryAction = true,
             PrimaryActionText = "Continue",
             PrimaryActionUrl = "/session/extend",

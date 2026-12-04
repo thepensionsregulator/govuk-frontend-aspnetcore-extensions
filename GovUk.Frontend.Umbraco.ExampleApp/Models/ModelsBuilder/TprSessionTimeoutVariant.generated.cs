@@ -58,7 +58,7 @@ namespace Umbraco.Cms.Web.Common.PublishedModels
 		public virtual string TprSessionTimeoutMessageKey => this.Value<string>(_publishedValueFallback, "tprSessionTimeoutMessageKey");
 
 		///<summary>
-		/// Content
+		/// Content: Use {remainingTime} where the live countdown should appear, for example: Your session will end in {remainingTime}. Keep the placeholder together when applying formatting.
 		///</summary>
 		[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Umbraco.ModelsBuilder.Embedded", "")]
 		[global::System.Diagnostics.CodeAnalysis.MaybeNull]

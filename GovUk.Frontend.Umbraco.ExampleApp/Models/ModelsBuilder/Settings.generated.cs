@@ -256,7 +256,7 @@ namespace Umbraco.Cms.Web.Common.PublishedModels
 		public virtual string TprHeaderMenuToggleOpenText => global::Umbraco.Cms.Web.Common.PublishedModels.TprHeaderMenu.GetTprHeaderMenuToggleOpenText(this, _publishedValueFallback);
 
 		///<summary>
-		/// Warning messages: Configure all available session-timeout warning message variants.
+		/// Timeout messages: Configure all available session-timeout message variants.
 		///</summary>
 		[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Umbraco.ModelsBuilder.Embedded", "")]
 		[global::System.Diagnostics.CodeAnalysis.MaybeNull]

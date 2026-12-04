@@ -5,17 +5,17 @@
     padding: 1rem;
 }
 
-    .session-timeout-variants__item .tpr-session-timeout-warning {
-        position: static;
-        transform: none;
-        left: auto;
-        top: auto;
-        width: 280px;
-        max-width: 100%;
-        max-height: none;
-        margin: 0 auto;
-        z-index: auto;
-    }
+.session-timeout-variants__item .tpr-session-timeout-warning {
+    position: static;
+    transform: none;
+    left: auto;
+    top: auto;
+    width: 280px;
+    max-width: 100%;
+    max-height: none;
+    margin: 0 auto;
+    z-index: auto;
+ }
 
 @media (min-width: 40.0625em) {
     .session-timeout-variants__item .tpr-session-timeout-warning {

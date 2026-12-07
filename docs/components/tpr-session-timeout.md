@@ -126,7 +126,7 @@ dialog.addEventListener('tpr-session-timeout:expired', (event) => {
 });
 ```
 
-The dialog then stays on the page when the countdown reaches zero.
+The dialog then closes once countdown reaches zero.
 
 ## Selecting a message
 
@@ -178,5 +178,7 @@ Matching is case-insensitive. If no key matches, the first non-null message is r
 
 ## Umbraco
 
-The example Umbraco application supports configuring multiple variations of timeout messages
+Umbraco supports configuring the options described above, except for `RemainingTime`, `ExtensionLength`, and `WarningBeforeExpiry`, as these should defined within the application code.
+To configure session timeout messages, use the `TPR session timeout messages` block list within the `Settings` node. This allows you to configure multiple session timeout messages, each with its own content and settings.
+If only one session timeout message is required, you can use the `TPR session timeout` element type instead. This provides the same functionality without requiring a key.
 

@@ -29,6 +29,7 @@ namespace GovUk.Frontend.Umbraco.ExampleApp.Services
                 var secondaryActionText = content.Value<string>(publishedValueFallback, TprPropertyAliases.SessionTimeoutSecondaryActionText);
                 var primaryActionLink = content.Value<Link>(publishedValueFallback, TprPropertyAliases.SessionTimeoutPrimaryActionUrl);
                 var secondaryActionLink = content.Value<Link>(publishedValueFallback, TprPropertyAliases.SessionTimeoutSecondaryActionUrl);
+                var expiryUrl = content.Value<Link>(publishedValueFallback, TprPropertyAliases.SessionTimeoutExpiryUrl);
 
                 messages.Add(new TprSessionTimeOutModel
                 {
@@ -45,6 +46,12 @@ namespace GovUk.Frontend.Umbraco.ExampleApp.Services
                         SecondaryActionUrl = secondaryActionLink?.Url
                     },
                     Settings = new()
+                    {
+                        RemainingTime = TimeSpan.FromSeconds(125),
+                        ExtensionLength = TimeSpan.FromMinutes(3),
+                        WarningBeforeExpiry = TimeSpan.FromMinutes(2),
+                        ExpiryUrl = expiryUrl?.Url
+                    }
                 });
             }
 

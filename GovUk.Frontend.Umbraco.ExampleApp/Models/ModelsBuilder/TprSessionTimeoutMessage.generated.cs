@@ -18,14 +18,14 @@ using Umbraco.Extensions;
 
 namespace Umbraco.Cms.Web.Common.PublishedModels
 {
-	/// <summary>TPR session timeout variant</summary>
-	[PublishedModel("tprSessionTimeoutVariant")]
-	public partial class TprSessionTimeoutVariant : PublishedElementModel, ITprSessionTimeout
+	/// <summary>TPR session timeout message</summary>
+	[PublishedModel("tprSessionTimeoutMessage")]
+	public partial class TprSessionTimeoutMessage : PublishedElementModel, ITprSessionTimeout
 	{
 		// helpers
 #pragma warning disable 0109 // new is redundant
 		[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Umbraco.ModelsBuilder.Embedded", "")]
-		public new const string ModelTypeAlias = "tprSessionTimeoutVariant";
+		public new const string ModelTypeAlias = "tprSessionTimeoutMessage";
 		[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Umbraco.ModelsBuilder.Embedded", "")]
 		public new const PublishedItemType ModelItemType = PublishedItemType.Content;
 		[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Umbraco.ModelsBuilder.Embedded", "")]
@@ -34,14 +34,14 @@ namespace Umbraco.Cms.Web.Common.PublishedModels
 			=> PublishedModelUtility.GetModelContentType(contentTypeCache, ModelItemType, ModelTypeAlias);
 		[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Umbraco.ModelsBuilder.Embedded", "")]
 		[return: global::System.Diagnostics.CodeAnalysis.MaybeNull]
-		public static IPublishedPropertyType GetModelPropertyType<TValue>(IPublishedContentTypeCache contentTypeCache, Expression<Func<TprSessionTimeoutVariant, TValue>> selector)
+		public static IPublishedPropertyType GetModelPropertyType<TValue>(IPublishedContentTypeCache contentTypeCache, Expression<Func<TprSessionTimeoutMessage, TValue>> selector)
 			=> PublishedModelUtility.GetModelPropertyType(GetModelContentType(contentTypeCache), selector);
 #pragma warning restore 0109
 
 		private IPublishedValueFallback _publishedValueFallback;
 
 		// ctor
-		public TprSessionTimeoutVariant(IPublishedElement content, IPublishedValueFallback publishedValueFallback)
+		public TprSessionTimeoutMessage(IPublishedElement content, IPublishedValueFallback publishedValueFallback)
 			: base(content, publishedValueFallback)
 		{
 			_publishedValueFallback = publishedValueFallback;
@@ -64,6 +64,14 @@ namespace Umbraco.Cms.Web.Common.PublishedModels
 		[global::System.Diagnostics.CodeAnalysis.MaybeNull]
 		[ImplementPropertyType("tprSessionTimeoutContent")]
 		public virtual global::Umbraco.Cms.Core.Strings.IHtmlEncodedString TprSessionTimeoutContent => global::Umbraco.Cms.Web.Common.PublishedModels.TprSessionTimeout.GetTprSessionTimeoutContent(this, _publishedValueFallback);
+
+		///<summary>
+		/// expiryUrl: Specifies the destination content node to which the user is redirected when their session expires.
+		///</summary>
+		[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Umbraco.ModelsBuilder.Embedded", "")]
+		[global::System.Diagnostics.CodeAnalysis.MaybeNull]
+		[ImplementPropertyType("tprSessionTimeoutExpiryUrl")]
+		public virtual global::Umbraco.Cms.Core.Models.Link TprSessionTimeoutExpiryUrl => global::Umbraco.Cms.Web.Common.PublishedModels.TprSessionTimeout.GetTprSessionTimeoutExpiryUrl(this, _publishedValueFallback);
 
 		///<summary>
 		/// Primary action text

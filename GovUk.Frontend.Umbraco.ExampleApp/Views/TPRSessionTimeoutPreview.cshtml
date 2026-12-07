@@ -17,15 +17,6 @@
     var selectedMessageKey = Context?.Request?.Query["messageKey"].ToString();
     var messages = SessionTimeoutDemoMessages.GetMessages(settings, publishedValueFallback);
     var selected = TprSessionTimeOutMessageSelector.SelectByKey(messages, selectedMessageKey);
-    if (selected is not null)
-    {
-        selected.Settings = new TprSessionTimeoutSettings
-        {
-            RemainingTime = TimeSpan.FromSeconds(125),
-            ExtensionLength = TimeSpan.FromMinutes(3),
-            WarningBeforeExpiry = TimeSpan.FromMinutes(2)
-        };
-    }
 }
     @if (selected != null)
     {

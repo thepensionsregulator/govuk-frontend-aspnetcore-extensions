@@ -3,7 +3,9 @@
 @{
     ViewData["Title"] = "Session timeout preview";
 }
-@section secondary_navigation {}
+@section secondary_navigation {
+    <p class="govuk-body"><a class="govuk-link" href="/sessiontimeout">Back to session-timeout examples</a></p>
+}
 
 <span class="govuk-caption-xl">Example application</span>
 <div class="govuk-grid-row govuk-grid-row--tpr-divider">
@@ -12,7 +14,6 @@
     </div>
 </div>
 
-<p class="govuk-body"><a class="govuk-link" href="/sessiontimeout">Back to session-timeout examples</a></p>
 @if (Model is not null)
 {
     <p class="govuk-body">The warning appears after 5 seconds with 2 minutes remaining. It displays 2 minutes for a full minute, then switches to 60 seconds and counts down to zero.</p>

@@ -2,7 +2,7 @@
 const PLACEHOLDER = '{remainingTime}';
 const ONE_SECOND_MS = 1000;
 const SECONDS_PER_MINUTE = 60;
-const SESSION_TIMEOUT_CHANNERL = 'tpr-session-timeout';
+const SESSION_TIMEOUT_CHANNEL = 'tpr-session-timeout';
 
 let dialog;
 let config;
@@ -160,20 +160,21 @@ function updateCountdowns(remainingTimeMs) {
 }
 
 function update() {
-    if (!currentInstance) return
+    if (!currentInstance || isExpired) return
 
     clearTimeout(timer);
 
     const remainingTimeMs = getRemainingTime();
 
     updateCountdowns(remainingTimeMs);
-    showWarning(remainingTimeMs);
 
     if (remainingTimeMs > 0) {
+        showWarning(remainingTimeMs);
+
         const delay = getNextUpdateDelay(remainingTimeMs);
         timer = setTimeout(update, delay);
     } else {
-       handleExpiry()
+        handleExpiry();
     }
 }
 
@@ -189,11 +190,7 @@ function showWarning(remaingTimeMs) {
 }
 
 function closeWarning() {
-    const remainingTimeMs = getRemainingTime();
-
-    const isOutsideWarningPeriod = remainingTimeMs > config.warningMs;
-
-    if (isOutsideWarningPeriod && dialog.open) {
+    if (dialog.open) {
         dialog.close();
     }
 }
@@ -203,6 +200,8 @@ function handleExpiry() {
     if (isExpired || isExtending) return;
 
     isExpired = true;
+
+    closeWarning();
 
     const expiryEvent = new CustomEvent('tpr-session-timeout:expired', { bubbles: true, cancelable: true });
 
@@ -225,7 +224,12 @@ function setExpiryTime(newExpiryTime, broadcast = true)
     expiryTime = newExpiryTime;
     isExpired = false;
 
-    closeWarning();
+    const remainingTimeMs = getRemainingTime();
+    const isOutsideWarningPeriod = remainingTimeMs > config.warningMs;
+
+    if (isOutsideWarningPeriod){
+        closeWarning();
+    }
 
     if (broadcast) {
         broadcastExpiryTime();
@@ -270,6 +274,7 @@ async function handleExtension() {
     } finally {
         if (currentInstance === requestInstance) {
             setExtentionInProgress(false);
+            update();
         }
     }
 }
@@ -286,7 +291,7 @@ function handleExtentionError(error) {
 function initaliseChannel() {
     if (typeof BroadcastChannel === "undefined") return;
 
-    channel = new BroadcastChannel(SESSION_TIMEOUT_CHANNERL);
+    channel = new BroadcastChannel(SESSION_TIMEOUT_CHANNEL);
 
     channel.addEventListener('message', handleExpiryUpdate);
 }

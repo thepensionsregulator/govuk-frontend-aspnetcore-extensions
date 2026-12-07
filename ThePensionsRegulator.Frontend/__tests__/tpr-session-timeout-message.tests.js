@@ -5,7 +5,7 @@ import * as sessionTimeout from '../Scripts/tpr-session-timeout-message';
 let dialog;
 let button;
 let config;
-let controller;
+let instance;
 
 beforeEach(() => {
     jest.useFakeTimers();
@@ -31,16 +31,16 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-    controller?.destroy();
-    controller = undefined;
+    instance?.destroy();
+    instance = undefined;
     jest.useRealTimers();
     jest.restoreAllMocks();
     document.body.innerHTML = '';
 });
 
 function initialise(options = config) {
-    controller = sessionTimeout.initSessionTimeout(dialog, options);
-    return controller;
+    instance = sessionTimeout.initSessionTimeout(dialog, options);
+    return instance;
 }
 
 describe('configuration and validation', () => {
@@ -82,7 +82,7 @@ describe('configuration and validation', () => {
 
     test('rejects an invalid extension callback', () => {
         config.extendSession = undefined;
-        expect(() => initialise({ ...config, extendSession })).toThrow(Error);
+        expect(() => initialise(config)).toThrow(Error);
         expect(jest.getTimerCount()).toBe(0);
     });
 
@@ -112,6 +112,15 @@ describe('warning and countdown', () => {
         expect(dialog.querySelector('#description')).toHaveTextContent('Your session is about to expire.');
     });
 
+    test('keeps the dialog open when the updated expiry is within warning period', () => {
+        initialise();
+        jest.advanceTimersByTime(config.timeoutMs - config.warningMs);
+        instance.expiriryTime = Date.now() + 3000;
+        expect(dialog.open).toBe(true);
+        expect(dialog.close).not.toHaveBeenCalled();
+        expect(dialog.showModal).toHaveBeenCalledTimes(1);
+    });
+
     test('remaining time should updated correctly', () => {
         config.warningMs = 5000;
         dialog.dataset.warningMs = String(config.warningMs);
@@ -135,6 +144,10 @@ describe('warning and countdown', () => {
         target.dispatchEvent(new Event(eventName));
         expect(dialog.querySelector('[data-session-timeout-countdown]').textContent).toBe('0 seconds');
         expect(jest.getTimerCount()).toBe(0);
+        expect(dialog.open).toBe(false);
+        target.dispatchEvent(new Event(eventName));
+        expect(dialog.open).toBe(false);
+        expect(dialog.showModal).toHaveBeenCalledTimes(1);
     });
 
     test('default formatting holds minutes until the final 60-second countdown', () => {
@@ -203,6 +216,9 @@ describe('expiry events and navigation', () => {
 
             expect(onExpired).toHaveBeenCalledTimes(1);
             expect(window.location.href).toBe(cancelExpiry ? originalUrl : expiryUrl);
+
+            expect(dialog.open).toBe(false);
+            expect(dialog.close).toHaveBeenCalledTimes(1);
         } finally {
             window.history.replaceState(null, '', originalUrl);
         }
@@ -229,21 +245,23 @@ describe('cross tab syncroisation', () => {
             await Promise.resolve();
 
             expect(config.extendSession).toHaveBeenCalledTimes(1);
-            expect(controller.expiryTime).toBe(Date.now() + config.extensionMs);
+            expect(instance.expiryTime).toBe(Date.now() + config.extensionMs);
+            expect(dialog.open).toBe(false);
+            expect(dialog.close).toHaveBeenCalledTimes(1);
             if (syncAcrossTabs === false) {
                 expect(BroadcastChannel).not.toHaveBeenCalled();
             } else {
                 expect(BroadcastChannel).toHaveBeenCalledWith('tpr-session-timeout');
                 expect(channel.addEventListener).toHaveBeenCalledWith('message', expect.any(Function));
                 expect(channel.postMessage).toHaveBeenCalledTimes(2);
-                const laterExpiry = controller.expiryTime + 60000;
+                const laterExpiry = instance.expiryTime + 60000;
                 channel.addEventListener.mock.calls[0][1]({ data: { expiriryTime: laterExpiry } });
-                expect(controller.expiryTime).toBe(laterExpiry);
+                expect(instance.expiryTime).toBe(laterExpiry);
                 expect(channel.postMessage).toHaveBeenCalledTimes(2);
             }
         } finally {
-            controller?.destroy();
-            controller = undefined;
+            instance?.destroy();
+            instance = undefined;
             if (originalChannel) {
                 Object.defineProperty(window, 'BroadcastChannel', originalChannel);
             } else {
@@ -260,14 +278,14 @@ describe('initialisation and destruction', () => {
         jest.advanceTimersByTime(config.timeoutMs - config.warningMs);
         expect(dialog.open).toBe(true);
 
-        controller.destroy();
+        instance.destroy();
 
         expect(dialog.open).toBe(false);
         expect(dialog.close).toHaveBeenCalledTimes(1);
         expect(dialog.querySelector('[data-session-timeout-content]')).toHaveTextContent('{remainingTime}');
         expect(button.disabled).toBe(false);
         expect(jest.getTimerCount()).toBe(0);
-        controller.destroy();
+        instance.destroy();
         expect(dialog.close).toHaveBeenCalledTimes(1);
         jest.advanceTimersByTime(config.timeoutMs);
         document.dispatchEvent(new Event('visibilitychange'));

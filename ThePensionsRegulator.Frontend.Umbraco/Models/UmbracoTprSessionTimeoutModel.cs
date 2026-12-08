@@ -48,7 +48,7 @@ namespace ThePensionsRegulator.Frontend.Umbraco.Models
             set => _sessionTimeoutContent = value;
         }
 
-        public override required TprSessionTimeoutSettings Settings
+        public required override TprSessionTimeoutSettings Settings
         {
             get => _sessionTimoutSettings!;
             set => _sessionTimoutSettings = value;

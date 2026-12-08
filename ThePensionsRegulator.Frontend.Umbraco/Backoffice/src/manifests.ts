@@ -92,10 +92,10 @@ export const manifests: Array<UmbExtensionManifest> = [
     }, 
     {
         type: 'blockEditorCustomView',
-        alias: 'ThePensionsRegulator.GovUk.Frontend.Umbraco.BlockEditorViews.tprSessionTimeoutVariant',
+        alias: 'ThePensionsRegulator.GovUk.Frontend.Umbraco.BlockEditorViews.tprSessionTimeoutMessage',
         name: "Block editor custom view for 'Session timeout' blocks",
         element: () => import('./blocks/views/tpr-session-timeout'),
-        forContentTypeAlias: 'tprSessionTimeoutVariant'
+        forContentTypeAlias: 'tprSessionTimeoutMessage'
     },
     {
         type: 'blockEditorCustomView',

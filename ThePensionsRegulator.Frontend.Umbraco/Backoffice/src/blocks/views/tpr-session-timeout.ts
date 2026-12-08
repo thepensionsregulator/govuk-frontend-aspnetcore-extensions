@@ -13,7 +13,7 @@ interface ITimeoutMessage extends UmbBlockDataType {
     tprSessionTimeoutSecondaryActionText: string;
 }
 
-@customElement('tpr-session-timeout-variant')
+@customElement('tpr-session-timeout-message')
 export class TprSessionTimeoutView extends UmbElementMixin(LitElement) implements UmbBlockEditorCustomViewElement {
 
     @property({ attribute: false })

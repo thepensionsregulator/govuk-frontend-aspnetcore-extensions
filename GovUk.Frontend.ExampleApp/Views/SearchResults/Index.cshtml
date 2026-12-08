@@ -1,4 +1,5 @@
 ﻿@using Microsoft.Extensions.Configuration
+@using ThePensionsRegulator.Frontend.Models
 @inject IConfiguration config;
 @model TextInputViewModel
 
@@ -28,7 +29,7 @@
         <p class="govuk-body">
             The title and footer links can be overridden. 
             Footer links will always contain a <strong>'Show more questions'</strong> link, that will show the remaining three questions, two are shown when the page loads.
-            The heading level of the title and its CSS class can be configured via the <strong>'tpr-search-results-input'</strong> tag helper.
+            The heading level of the title and its CSS class can be configured via the <strong>'tpr-search-results-input'</strong> tag helper or the individual <strong>'HeadingLevel'</strong> and <strong>'HeadingClass'</strong> properties of the <strong>'TprSearchResultsModel'</strong> if implemented as a partial view.
         </p>
 
         <p class="govuk-body">
@@ -89,13 +90,13 @@
         </p>
 
         <p class="govuk-body">
-            Three URLs are required to be configured to allow this component to show content. These are configured via attributes on the tag helper.
+            Three URLs are required to be configured to allow this component to show content. These are configured via attributes on the tag helper or within the <strong>'TprSearchResultsModel'</strong> if implemented as a partial view.
         </p>
 
         <ul class="govuk-list govuk-list--bullet">
-            <li>popular-content-url - This should return a list of content to show when the page loads. The example app provides <a href="/SearchResultsData/popularContentExample.json" target="_blank">an example of the expected structure</a></li>
-            <li>content-by-id-url - This should return a singular result and allow the id of the item to be appended to the URL. The example app provides <a href="/SearchResultsData/example1.json" target="_blank">an example of the expected structure</a></li>
-            <li>search-content-url - This should return a list of keys that can be retrieved by id. The example app provides <a href="/SearchResultsData/searchResults.json" target="_blank">an example of the expected structure</a></li>
+            <li>popular-content-url / PopularContentUrl - This should return a list of content to show when the page loads. The example app provides <a href="/SearchResultsData/popularContentExample.json" target="_blank">an example of the expected structure</a></li>
+            <li>content-by-id-url / ContentByIdUrl - This should return a singular result and allow the id of the item to be appended to the URL. The example app provides <a href="/SearchResultsData/example1.json" target="_blank">an example of the expected structure</a></li>
+            <li>search-content-url / SearchContentUrl - This should return a list of keys that can be retrieved by id. The example app provides <a href="/SearchResultsData/searchResults.json" target="_blank">an example of the expected structure</a></li>
         </ul>
 
         <tpr-search-results popular-content-url="/SearchResultsData/popularContentExample.json" content-by-id-url="/SearchResultsData" search-content-url="/SearchResultsData/searchResults.json">

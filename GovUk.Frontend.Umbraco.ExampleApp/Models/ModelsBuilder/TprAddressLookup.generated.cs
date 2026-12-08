@@ -162,6 +162,14 @@ namespace Umbraco.Cms.Web.Common.PublishedModels
 		public virtual string CountyStateProvinceLabel => this.Value<string>(_publishedValueFallback, "countyStateProvinceLabel");
 
 		///<summary>
+		/// Error prefix: Overrides the 'Address lookup - error prefix' dictionary item. Defaults to 'Error: ' if both are blank.
+		///</summary>
+		[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Umbraco.ModelsBuilder.Embedded", "")]
+		[global::System.Diagnostics.CodeAnalysis.MaybeNull]
+		[ImplementPropertyType("errorPrefix")]
+		public virtual string ErrorPrefix => this.Value<string>(_publishedValueFallback, "errorPrefix");
+
+		///<summary>
 		/// Find address button: Overrides the 'Address lookup - find address button' dictionary item. Defaults to 'Find address' if both are blank.
 		///</summary>
 		[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Umbraco.ModelsBuilder.Embedded", "")]
@@ -170,7 +178,7 @@ namespace Umbraco.Cms.Web.Common.PublishedModels
 		public virtual string FindAddressButton => this.Value<string>(_publishedValueFallback, "findAddressButton");
 
 		///<summary>
-		/// International manual entry label: Overrides the 'Address lookup - international manual entry label' dictionary item. Defaults to 'Enter an international address' if both are blank.
+		/// International manual entry label: Overrides the 'Address lookup - international manual entry label' dictionary item. Defaults to 'Enter an international address (optional)' if both are blank.
 		///</summary>
 		[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Umbraco.ModelsBuilder.Embedded", "")]
 		[global::System.Diagnostics.CodeAnalysis.MaybeNull]
@@ -184,6 +192,22 @@ namespace Umbraco.Cms.Web.Common.PublishedModels
 		[global::System.Diagnostics.CodeAnalysis.MaybeNull]
 		[ImplementPropertyType("internationalManualEntryLegend")]
 		public virtual string InternationalManualEntryLegend => this.Value<string>(_publishedValueFallback, "internationalManualEntryLegend");
+
+		///<summary>
+		/// No-JS hint: Overrides the 'Address lookup - no JS hint' dictionary item. Defaults to 'Enter your address details.' if both are blank. Do not refer to JavaScript-only search or confirmation steps.
+		///</summary>
+		[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Umbraco.ModelsBuilder.Embedded", "")]
+		[global::System.Diagnostics.CodeAnalysis.MaybeNull]
+		[ImplementPropertyType("noJsHint")]
+		public virtual string NoJsHint => this.Value<string>(_publishedValueFallback, "noJsHint");
+
+		///<summary>
+		/// No-JS legend: Overrides the 'Address lookup - no JS legend' dictionary item. Defaults to 'Enter new address' if both are blank.
+		///</summary>
+		[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Umbraco.ModelsBuilder.Embedded", "")]
+		[global::System.Diagnostics.CodeAnalysis.MaybeNull]
+		[ImplementPropertyType("noJsLegend")]
+		public virtual string NoJsLegend => this.Value<string>(_publishedValueFallback, "noJsLegend");
 
 		///<summary>
 		/// Postcode label: Overrides the 'Address lookup - postcode label' dictionary item. Defaults to 'Postcode' if both are blank.
@@ -210,6 +234,14 @@ namespace Umbraco.Cms.Web.Common.PublishedModels
 		public virtual string SameAsLabel => this.Value<string>(_publishedValueFallback, "sameAsLabel");
 
 		///<summary>
+		/// Search legend: Overrides the 'Address lookup - search legend' dictionary item. Defaults to 'Search by postcode' if both are blank.
+		///</summary>
+		[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Umbraco.ModelsBuilder.Embedded", "")]
+		[global::System.Diagnostics.CodeAnalysis.MaybeNull]
+		[ImplementPropertyType("searchLegend")]
+		public virtual string SearchLegend => this.Value<string>(_publishedValueFallback, "searchLegend");
+
+		///<summary>
 		/// UK manual entry legend: Overrides the 'Address lookup - UK manual entry legend' dictionary item. Defaults to 'Enter your address' if both are blank.
 		///</summary>
 		[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Umbraco.ModelsBuilder.Embedded", "")]
@@ -218,7 +250,7 @@ namespace Umbraco.Cms.Web.Common.PublishedModels
 		public virtual string UkManualEntryLegend => this.Value<string>(_publishedValueFallback, "ukManualEntryLegend");
 
 		///<summary>
-		/// UK manual entry link label: Overrides the 'Address lookup - UK manual entry link label' dictionary item. Defaults to 'Enter address manually' if both are blank.
+		/// UK manual entry link label: Overrides the 'Address lookup - UK manual entry link label' dictionary item. Defaults to 'Enter address manually (optional)' if both are blank.
 		///</summary>
 		[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Umbraco.ModelsBuilder.Embedded", "")]
 		[global::System.Diagnostics.CodeAnalysis.MaybeNull]

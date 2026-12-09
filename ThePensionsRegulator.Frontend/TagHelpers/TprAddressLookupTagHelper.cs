@@ -191,6 +191,7 @@ namespace ThePensionsRegulator.Frontend.TagHelpers
             attributes.Add("data-address-lookup-county-state-province-label", content.CountyStateProvinceLabel);
             attributes.Add("data-address-lookup-county-state-province-max-length-error-message", content.CountyStateProvinceMaxLengthErrorMessage);
             attributes.Add("data-address-lookup-postcode-label", content.PostcodeLabel);
+            attributes.Add("data-address-lookup-international-postcode-label", content.InternationalPostcodeLabel);
             attributes.Add("data-address-lookup-postcode-required-error-message", content.PostcodeRequiredErrorMessage);
             attributes.Add("data-address-lookup-postcode-max-length-error-message", content.PostcodeMaxLengthErrorMessage);
             attributes.Add("data-address-lookup-postcode-pattern-error-message", content.PostcodePatternErrorMessage);

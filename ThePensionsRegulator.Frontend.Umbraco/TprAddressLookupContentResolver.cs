@@ -33,6 +33,7 @@ namespace ThePensionsRegulator.Frontend.Umbraco
             new(TprPropertyAliases.AddressLookupCountyStateProvinceLabel, TprAddressLookupDictionaryKeys.CountyStateProvinceLabel, (c, v) => c.CountyStateProvinceLabel = v),
             new(TprPropertyAliases.AddressLookupCountyStateProvinceMaxLengthErrorMessage, TprAddressLookupDictionaryKeys.CountyStateProvinceMaxLengthErrorMessage, (c, v) => c.CountyStateProvinceMaxLengthErrorMessage = v, true),
             new(TprPropertyAliases.AddressLookupPostcodeLabel, TprAddressLookupDictionaryKeys.PostcodeLabel, (c, v) => c.PostcodeLabel = v),
+            new(TprPropertyAliases.AddressLookupInternationalPostcodeLabel, TprAddressLookupDictionaryKeys.InternationalPostcodeLabel, (c, v) => c.InternationalPostcodeLabel = v),
             new(TprPropertyAliases.AddressLookupPostcodeRequiredErrorMessage, TprAddressLookupDictionaryKeys.PostcodeRequiredErrorMessage, (c, v) => c.PostcodeRequiredErrorMessage = v, true),
             new(TprPropertyAliases.AddressLookupPostcodeMaxLengthErrorMessage, TprAddressLookupDictionaryKeys.PostcodeMaxLengthErrorMessage, (c, v) => c.PostcodeMaxLengthErrorMessage = v, true),
             new(TprPropertyAliases.AddressLookupPostcodePatternErrorMessage, TprAddressLookupDictionaryKeys.PostcodePatternErrorMessage, (c, v) => c.PostcodePatternErrorMessage = v, true),

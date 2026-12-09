@@ -87,6 +87,8 @@ public class ComponentGeneratorTprAddressLookupTests
         _content.CountyLabel = countyLabel;
         const string postcodeLabel = "Postcode";
         _content.PostcodeLabel = postcodeLabel;
+        const string internationalPostcodeLabel = "Postal code";
+        _content.InternationalPostcodeLabel = internationalPostcodeLabel;
 
         // Act
         var component = GenerateComponent();
@@ -99,7 +101,7 @@ public class ComponentGeneratorTprAddressLookupTests
             () => AssertInputRenderedCorrectly(addressLine3Label, $"{MODEL_FOR}.AddressLine3", "govuk-input--width-20", "address-line3", "addressLine3", document),
             () => AssertInputRenderedCorrectly(townLabel, $"{MODEL_FOR}.PostTown", "govuk-input--width-10", "address-level2", "postTown", document),
             () => AssertInputRenderedCorrectly(countyLabel, $"{MODEL_FOR}.PostCounty", "govuk-input--width-10", "address-level1", "postCounty", document),
-            () => AssertInputRenderedCorrectly(postcodeLabel, $"{MODEL_FOR}.Postcode", "govuk-input--width-10", "postal-code", "postcode", document)
+            () => AssertInputRenderedCorrectly(internationalPostcodeLabel, $"{MODEL_FOR}.Postcode", "govuk-input--width-10", "postal-code", "postcode", document)
         );
     }
 

@@ -194,6 +194,14 @@ namespace Umbraco.Cms.Web.Common.PublishedModels
 		public virtual string InternationalManualEntryLegend => this.Value<string>(_publishedValueFallback, "internationalManualEntryLegend");
 
 		///<summary>
+		/// International postcode label: Overrides the 'Address lookup - international postcode label' dictionary item. Defaults to 'Postal code/zip code' if both are blank.
+		///</summary>
+		[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Umbraco.ModelsBuilder.Embedded", "")]
+		[global::System.Diagnostics.CodeAnalysis.MaybeNull]
+		[ImplementPropertyType("internationalPostcodeLabel")]
+		public virtual string InternationalPostcodeLabel => this.Value<string>(_publishedValueFallback, "internationalPostcodeLabel");
+
+		///<summary>
 		/// No-JS hint: Overrides the 'Address lookup - no JS hint' dictionary item. Defaults to 'Enter your address details.' if both are blank. Do not refer to JavaScript-only search or confirmation steps.
 		///</summary>
 		[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Umbraco.ModelsBuilder.Embedded", "")]

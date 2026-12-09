@@ -136,6 +136,7 @@ function getContent(container: HTMLElement): AddressLookupContent {
         countyStateProvinceLabel: get("addressLookupCountyStateProvinceLabel"),
         countyStateProvinceMaxLengthErrorMessage: get("addressLookupCountyStateProvinceMaxLengthErrorMessage"),
         postcodeLabel: get("addressLookupPostcodeLabel"),
+        internationalPostcodeLabel: get("addressLookupInternationalPostcodeLabel"),
         postcodeRequiredErrorMessage: get("addressLookupPostcodeRequiredErrorMessage"),
         postcodeMaxLengthErrorMessage: get("addressLookupPostcodeMaxLengthErrorMessage"),
         postcodePatternErrorMessage: get("addressLookupPostcodePatternErrorMessage"),

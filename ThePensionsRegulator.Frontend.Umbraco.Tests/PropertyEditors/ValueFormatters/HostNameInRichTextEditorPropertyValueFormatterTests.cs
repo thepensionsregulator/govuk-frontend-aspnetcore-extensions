@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Options;
 using Moq;
 using ThePensionsRegulator.Frontend.Services;
 using ThePensionsRegulator.Frontend.Umbraco.PropertyEditors.ValueFormatters;
@@ -9,6 +10,60 @@ namespace ThePensionsRegulator.Frontend.Umbraco.Tests.PropertyEditors.ValueForma
 {
     public class HostNameInRichTextEditorPropertyValueFormatterTests
     {
+        [Theory]
+        [InlineData(null)]
+        [InlineData("")]
+        public void Preserves_links_without_a_request_hostname(string? hostName)
+        {
+            const string input = "<p><a href='https://example.tpr.local/page'>Example &amp; text</a></p>";
+            var accessor = new HttpContextAccessor();
+            if (hostName != null)
+            {
+                accessor.HttpContext = new DefaultHttpContext();
+                accessor.HttpContext.Request.Host = new HostString(hostName);
+            }
+            var hostUpdater = new TprHostUpdater(Options.Create(new TprFrontendOptions()));
+            var formatter = new HostNameInRichTextEditorPropertyValueFormatter(accessor, hostUpdater);
+
+            var stringResult = formatter.FormatValue(input);
+            var encodedResult = formatter.FormatValue(new HtmlEncodedString(input));
+
+            Assert.Equal(input, Assert.IsType<HtmlEncodedString>(stringResult).ToHtmlString());
+            Assert.Equal(input, Assert.IsType<HtmlEncodedString>(encodedResult).ToHtmlString());
+        }
+
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public void Uses_the_current_request_when_reused_after_background_formatting(bool initiallyHasRequest)
+        {
+            const string input = "<a href=\"https://example.tpr.local/page\">Example</a>";
+            var accessor = new HttpContextAccessor();
+            if (initiallyHasRequest)
+            {
+                accessor.HttpContext = new DefaultHttpContext();
+                accessor.HttpContext.Request.Host = new HostString("www.initial.tpr.gov.uk");
+            }
+            var hostUpdater = new TprHostUpdater(Options.Create(new TprFrontendOptions()));
+            var formatter = new HostNameInRichTextEditorPropertyValueFormatter(accessor, hostUpdater);
+
+            accessor.HttpContext = null;
+            Assert.Equal(input, Assert.IsType<HtmlEncodedString>(formatter.FormatValue(input)).ToHtmlString());
+
+            accessor.HttpContext = new DefaultHttpContext();
+            accessor.HttpContext.Request.Host = new HostString("www.first.tpr.gov.uk");
+            Assert.Equal("<a href=\"https://example.first.tpr.gov.uk/page\">Example</a>",
+                Assert.IsType<HtmlEncodedString>(formatter.FormatValue(input)).ToHtmlString());
+
+            accessor.HttpContext = new DefaultHttpContext();
+            accessor.HttpContext.Request.Host = new HostString("www.second.tpr.gov.uk");
+            Assert.Equal("<a href=\"https://example.second.tpr.gov.uk/page\">Example</a>",
+                Assert.IsType<HtmlEncodedString>(formatter.FormatValue(input)).ToHtmlString());
+
+            accessor.HttpContext = null;
+            Assert.Equal(input, Assert.IsType<HtmlEncodedString>(formatter.FormatValue(input)).ToHtmlString());
+        }
+
         [Fact]
         public void Accepts_string_or_HtmlEncodedString_as_input_and_replaces_links()
         {

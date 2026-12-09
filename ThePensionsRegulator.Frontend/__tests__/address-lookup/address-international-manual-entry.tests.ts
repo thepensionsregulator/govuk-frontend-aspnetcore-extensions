@@ -71,6 +71,7 @@ describe("renderAddressInternationalManualEntry", () => {
 		const postcode = component.querySelector<HTMLInputElement>("#postcode");
 		expect(postcode).toHaveClass("govuk-input", "govuk-input--width-10");
 		expect(postcode).toHaveAttribute("autocomplete", "postal-code");
+		expect(component.querySelector("label[for='postcode']")).toHaveTextContent(content.i18n.internationalPostcodeLabel);
 		
 		const country = component.querySelector<HTMLSelectElement>("#country");
 		expect(country).toHaveClass("govuk-select", "govuk-input--width-20");

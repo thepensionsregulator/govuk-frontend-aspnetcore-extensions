@@ -27,6 +27,7 @@
         public string CountyStateProvinceLabel { get; set; } = "County, state or province";
         public string CountyStateProvinceMaxLengthErrorMessage { get; set; } = "County, state or province must be 100 characters or fewer";
         public string PostcodeLabel { get; set; } = "Postcode";
+        public string InternationalPostcodeLabel { get; set; } = "Postal code/zip code";
         public string PostcodeRequiredErrorMessage { get; set; } = "Enter postcode";
         public string PostcodeMaxLengthErrorMessage { get; set; } = "Postcode must be 10 characters or fewer";
         public string PostcodePatternErrorMessage { get; set; } = "Enter a real postcode";

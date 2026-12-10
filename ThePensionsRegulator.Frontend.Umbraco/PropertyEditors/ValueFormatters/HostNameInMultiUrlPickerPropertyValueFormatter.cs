@@ -14,17 +14,12 @@ namespace ThePensionsRegulator.Frontend.Umbraco.PropertyEditors.ValueFormatters
     /// </summary>
     public class HostNameInMultiUrlPickerPropertyValueFormatter : IPropertyValueFormatter
     {
-        private readonly string? _hostName;
+        private readonly IHttpContextAccessor _httpContextAccessor;
         private readonly IContextAwareHostUpdater _contextAwareHostUpdater;
 
         public HostNameInMultiUrlPickerPropertyValueFormatter(IHttpContextAccessor httpContextAccessor, IContextAwareHostUpdater contextAwareHostUpdater)
         {
-            if (httpContextAccessor == null) { throw new ArgumentNullException(nameof(httpContextAccessor)); }
-            _hostName = httpContextAccessor.HttpContext?.Request?.Host.Host;
-            if (string.IsNullOrEmpty(_hostName))
-            {
-                throw new ArgumentException($"{nameof(httpContextAccessor)} must return a context with an HTTP request and a hostname", nameof(httpContextAccessor));
-            }
+            _httpContextAccessor = httpContextAccessor ?? throw new ArgumentNullException(nameof(httpContextAccessor));
             _contextAwareHostUpdater = contextAwareHostUpdater ?? throw new ArgumentNullException(nameof(contextAwareHostUpdater));
         }
 
@@ -37,11 +32,14 @@ namespace ThePensionsRegulator.Frontend.Umbraco.PropertyEditors.ValueFormatters
         /// </remarks>
         public object FormatValue(object value)
         {
+            var hostName = _httpContextAccessor.HttpContext?.Request?.Host.Host;
+            // Background jobs have no request hostname, so retain authored links.
+            if (string.IsNullOrEmpty(hostName)) { return value; }
             if (value is Link singleLink)
             {
                 if (!string.IsNullOrEmpty(singleLink.Url))
                 {
-                    singleLink.Url = _contextAwareHostUpdater.UpdateHost(singleLink.Url, _hostName!);
+                    singleLink.Url = _contextAwareHostUpdater.UpdateHost(singleLink.Url, hostName);
                 }
             }
 
@@ -51,7 +49,7 @@ namespace ThePensionsRegulator.Frontend.Umbraco.PropertyEditors.ValueFormatters
                 {
                     if (!string.IsNullOrEmpty(link.Url))
                     {
-                        link.Url = _contextAwareHostUpdater.UpdateHost(link.Url, _hostName!);
+                        link.Url = _contextAwareHostUpdater.UpdateHost(link.Url, hostName);
                     }
                 }
             }

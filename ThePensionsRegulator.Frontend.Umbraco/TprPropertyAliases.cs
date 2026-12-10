@@ -23,6 +23,7 @@ namespace ThePensionsRegulator.Frontend.Umbraco
         public const string AddressLookupCountyStateProvinceLabel = "countyStateProvinceLabel";
         public const string AddressLookupCountyStateProvinceMaxLengthErrorMessage = "countyStateProvinceMaxLengthErrorMessage";
         public const string AddressLookupPostcodeLabel = "postcodeLabel";
+        public const string AddressLookupInternationalPostcodeLabel = "internationalPostcodeLabel";
         public const string AddressLookupPostcodeRequiredErrorMessage = "postcodeRequiredErrorMessage";
         public const string AddressLookupPostcodeMaxLengthErrorMessage = "postcodeMaxLengthErrorMessage";
         public const string AddressLookupPostcodePatternErrorMessage = "postcodePatternErrorMessage";
@@ -102,14 +103,6 @@ namespace ThePensionsRegulator.Frontend.Umbraco
         public const string SectionCardDescriptionPropertyDefault = "description";
         public const string SideNavigationRoot = "navigationRoot";
         public const string SideNavigationBlacklistedPages = "blacklistedPages";
-        public const string VideoUrl = "url";
-        public const string VideoTitle = "title";
-        public const string VideoTranscriptUrl = "transcriptUrl";
-        public const string VideoAutoplay = "autoplay";
-        public const string VideoPlaysInline = "playsInline";
-        public const string VideoDescription = "description";
-        public const string VideoHeadingLevel = "headingLevel";
-        public const string VideoHeadingSize = "headingClass";
         public const string SessionTimeoutTitle = "tprSessionTimeoutTitle";
         public const string SessionTimeoutContent = "tprSessionTimeoutContent";
         public const string SessionTimeoutPrimaryActionText = "tprSessionTimeoutPrimaryActionText";
@@ -118,5 +111,21 @@ namespace ThePensionsRegulator.Frontend.Umbraco
         public const string SessionTimeoutSecondaryActionUrl = "tprSessionTimeoutSecondaryActionUrl";
         public const string SessionTimeoutMessageKey = "tprSessionTimeoutMessageKey";
         public const string SessionTimeoutMessagesBlockList = "tprSessionTimeoutMessagesBlockList";
+        public const string TimelineBlockList = "timelineItems";
+        public const string TimelineItemDate = "date";
+        public const string TimelineItemHeading = "heading";
+        public const string TimelineItemContent = "content";
+        public const string TimelineItemColour = "colour";
+        public const string TimelineItemDateSize = "dateSize";
+        public const string TimelineHeadingLevel = "headingLevel";
+        public const string TimelineHideTail = "hideTail";
+        public const string VideoUrl = "url";
+        public const string VideoTitle = "title";
+        public const string VideoTranscriptUrl = "transcriptUrl";
+        public const string VideoAutoplay = "autoplay";
+        public const string VideoPlaysInline = "playsInline";
+        public const string VideoDescription = "description";
+        public const string VideoHeadingLevel = "headingLevel";
+        public const string VideoHeadingSize = "headingClass";
     }
 }

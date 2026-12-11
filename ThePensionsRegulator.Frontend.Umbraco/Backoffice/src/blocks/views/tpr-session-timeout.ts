@@ -32,9 +32,11 @@ export class TprSessionTimeoutView extends UmbElementMixin(LitElement) implement
                     <h2 class="govuk-heading-m">
                         ${this.content?.tprSessionTimeoutTitle}
                     </h2>
-                    ${contentMarkup ? html`<div class="govuk-body">${unsafeHTML(disableLinks(contentMarkup))}</div>` : null}
-                    ${this.content?.tprSessionTimeoutPrimaryActionText ? html`<span class="govuk-button govuk-button--primary">${this.content.tprSessionTimeoutPrimaryActionText}</span>` : null}
-                    ${this.content?.tprSessionTimeoutSecondaryActionText ? html`<div><span class="govuk-link">${this.content.tprSessionTimeoutSecondaryActionText}</span></div>` : null}
+                        ${contentMarkup ? html`<div class="govuk-body">${unsafeHTML(disableLinks(contentMarkup))}</div>` : null}
+                    <div class="govuk-button-group">
+                        ${this.content?.tprSessionTimeoutPrimaryActionText ? html`<span class="govuk-button govuk-button--primary">${this.content.tprSessionTimeoutPrimaryActionText}</span>` : null}
+                        ${this.content?.tprSessionTimeoutSecondaryActionText ? html`<span class="govuk-link">${this.content.tprSessionTimeoutSecondaryActionText}</span>` : null}
+                    </div>
                 </div>
             </a>
         `;

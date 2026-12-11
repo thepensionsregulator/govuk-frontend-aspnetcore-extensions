@@ -22,6 +22,7 @@
             <p>@Model.Content.Message</p>
         }
     </div>
+    <div class="govuk-button-group">
         @if (Model.Content.DisplayPrimaryAction && !string.IsNullOrWhiteSpace(Model.Content.PrimaryActionText))
         {
         <button class="govuk-button" type="button" data-session-timeout-extend data-session-timeout-extend-url="@Model.Content.PrimaryActionUrl">@Model.Content.PrimaryActionText</button>
@@ -33,6 +34,7 @@
                 <a class="govuk-link" href="@Model.Content.SecondaryActionUrl">@Model.Content.SecondaryActionText</a>
             </div>
         }
+    </div>
 </dialog>
 
 

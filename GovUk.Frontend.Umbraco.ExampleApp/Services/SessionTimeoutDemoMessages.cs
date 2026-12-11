@@ -30,6 +30,8 @@ namespace GovUk.Frontend.Umbraco.ExampleApp.Services
                 var primaryActionLink = content.Value<Link>(publishedValueFallback, TprPropertyAliases.SessionTimeoutPrimaryActionUrl);
                 var secondaryActionLink = content.Value<Link>(publishedValueFallback, TprPropertyAliases.SessionTimeoutSecondaryActionUrl);
                 var expiryUrl = content.Value<Link>(publishedValueFallback, TprPropertyAliases.SessionTimeoutExpiryUrl);
+                var sessionExtensionSuccessMessage = content.Value<string>(publishedValueFallback, TprPropertyAliases.SessionTimeoutExtensionSuccessMessage);
+                var sessionExtensionFailureMessage = content.Value<string>(publishedValueFallback, TprPropertyAliases.SessionTimeoutExtensionFailureMessage);
 
                 messages.Add(new TprSessionTimeOutModel
                 {
@@ -50,7 +52,9 @@ namespace GovUk.Frontend.Umbraco.ExampleApp.Services
                         RemainingTime = TimeSpan.FromSeconds(125),
                         ExtensionLength = TimeSpan.FromMinutes(3),
                         WarningBeforeExpiry = TimeSpan.FromMinutes(2),
-                        ExpiryUrl = expiryUrl?.Url
+                        ExpiryUrl = expiryUrl?.Url,
+                        SessionExtensionSuccessMessage = !string.IsNullOrWhiteSpace(sessionExtensionSuccessMessage) ? sessionExtensionSuccessMessage : new TprSessionTimeoutSettings().SessionExtensionSuccessMessage,
+                        SessinExtensionFailureMessage = !string.IsNullOrWhiteSpace(sessionExtensionFailureMessage) ? sessionExtensionFailureMessage : new TprSessionTimeoutSettings().SessinExtensionFailureMessage 
                     }
                 });
             }

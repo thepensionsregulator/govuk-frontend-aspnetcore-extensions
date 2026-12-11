@@ -13,6 +13,7 @@ let expiryTime;
 let timer;
 let channel;
 let currentInstance;
+let statusAnnouncement;
 
 let isExtending = false;
 let isExpired = false;
@@ -240,6 +241,22 @@ function setExpiryTime(newExpiryTime, broadcast = true)
 }
 
 /*Session extention*/
+function getAnnouncementMessage(state) {
+    return state
+        ? statusAnnouncement.dataset.extensionSuccess
+        : statusAnnouncement.dataset.extensionFailure;
+}
+
+function announceStatus(message) {
+    const ownerDocument = dialog.ownerDocument;
+
+    if (typeof ownerDocument.ariaNotify === 'function') {
+        ownerDocument.ariaNotify(message); 
+    } else {
+        statusAnnouncement.textContent = message;
+    }
+}
+
 function setExtentionInProgress(inProgress) {
     isExtending = inProgress;
     extentionButton.disabled = inProgress;
@@ -268,9 +285,12 @@ async function handleExtension() {
         const newExpiryTime = getExpiryTime(config.extensionMs);
 
         setExpiryTime(newExpiryTime);
+        announceStatus(getAnnouncementMessage(true));
+
     } catch (error) {
         if (currentInstance === requestInstance) {
             handleExtentionError(error);
+            announceStatus(getAnnouncementMessage(false));
         }
     } finally {
         if (currentInstance === requestInstance) {
@@ -380,6 +400,7 @@ export function initSessionTimeout(element, options = {}) {
     config = resolvedConfiguration;
     extentionButton = button;
     extendSessionCallback = options.extendSession;
+    statusAnnouncement = element.ownerDocument.getElementById('tpr-session-timeout-status');
 
     expiryTime = getExpiryTime(config.timeoutMs);
 

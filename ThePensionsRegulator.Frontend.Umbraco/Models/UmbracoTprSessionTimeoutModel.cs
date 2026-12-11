@@ -23,6 +23,9 @@ namespace ThePensionsRegulator.Frontend.Umbraco.Models
             var secondaryActionText = settings.Value<string>(publishedValueFallback, TprPropertyAliases.SessionTimeoutSecondaryActionText);
             var secondaryActionUrl = settings.Value<Link>(publishedValueFallback, TprPropertyAliases.SessionTimeoutSecondaryActionUrl)?.Url;
 
+            var sessionExtensionSuccessMessage = settings.Value<string>(publishedValueFallback, TprPropertyAliases.SessionTimeoutExtensionSuccessMessage);
+            var sessionExtensionFailureMessage = settings.Value<string>(publishedValueFallback, TprPropertyAliases.SessionTimeoutExtensionFailureMessage);
+
             _sessionTimeoutContent = new()
             {
                 MessageKey = settings.Value<string>(publishedValueFallback, TprPropertyAliases.SessionTimeoutMessageKey),
@@ -38,7 +41,9 @@ namespace ThePensionsRegulator.Frontend.Umbraco.Models
 
             _sessionTimoutSettings = new()
             {
-                ExpiryUrl = settings.Value<Link>(publishedValueFallback, TprPropertyAliases.SessionTimeoutExpiryUrl)?.Url
+                ExpiryUrl = settings.Value<Link>(publishedValueFallback, TprPropertyAliases.SessionTimeoutExpiryUrl)?.Url,
+                SessionExtensionSuccessMessage = !string.IsNullOrWhiteSpace(sessionExtensionSuccessMessage) ? sessionExtensionSuccessMessage : new TprSessionTimeoutSettings().SessionExtensionSuccessMessage,
+                SessinExtensionFailureMessage = !string.IsNullOrWhiteSpace(sessionExtensionFailureMessage) ? sessionExtensionFailureMessage : new TprSessionTimeoutSettings().SessinExtensionFailureMessage
             };
         }
 

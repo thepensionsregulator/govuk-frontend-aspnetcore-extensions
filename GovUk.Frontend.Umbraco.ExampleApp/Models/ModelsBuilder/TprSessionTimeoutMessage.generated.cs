@@ -58,6 +58,22 @@ namespace Umbraco.Cms.Web.Common.PublishedModels
 		public virtual string TprSessionTimeoutMessageKey => this.Value<string>(_publishedValueFallback, "tprSessionTimeoutMessageKey");
 
 		///<summary>
+		/// Session extension failure message
+		///</summary>
+		[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Umbraco.ModelsBuilder.Embedded", "")]
+		[global::System.Diagnostics.CodeAnalysis.MaybeNull]
+		[ImplementPropertyType("sessionExtensionFailureMessage")]
+		public virtual string SessionExtensionFailureMessage => global::Umbraco.Cms.Web.Common.PublishedModels.TprSessionTimeout.GetSessionExtensionFailureMessage(this, _publishedValueFallback);
+
+		///<summary>
+		/// Session extension success message
+		///</summary>
+		[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Umbraco.ModelsBuilder.Embedded", "")]
+		[global::System.Diagnostics.CodeAnalysis.MaybeNull]
+		[ImplementPropertyType("sessionExtensionSuccessMessage")]
+		public virtual string SessionExtensionSuccessMessage => global::Umbraco.Cms.Web.Common.PublishedModels.TprSessionTimeout.GetSessionExtensionSuccessMessage(this, _publishedValueFallback);
+
+		///<summary>
 		/// Content: Use {remainingTime} where the live countdown should appear, for example: Your session will end in {remainingTime}. Keep the placeholder together when applying formatting.
 		///</summary>
 		[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Umbraco.ModelsBuilder.Embedded", "")]

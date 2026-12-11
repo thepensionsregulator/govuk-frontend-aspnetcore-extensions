@@ -22,6 +22,16 @@ namespace Umbraco.Cms.Web.Common.PublishedModels
 	/// <summary>TPR session timeout</summary>
 	public partial interface ITprSessionTimeout : IPublishedElement
 	{
+		/// <summary>Session extension failure message</summary>
+		[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Umbraco.ModelsBuilder.Embedded", "")]
+		[global::System.Diagnostics.CodeAnalysis.MaybeNull]
+		string SessionExtensionFailureMessage { get; }
+
+		/// <summary>Session extension success message</summary>
+		[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Umbraco.ModelsBuilder.Embedded", "")]
+		[global::System.Diagnostics.CodeAnalysis.MaybeNull]
+		string SessionExtensionSuccessMessage { get; }
+
 		/// <summary>Content</summary>
 		[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Umbraco.ModelsBuilder.Embedded", "")]
 		[global::System.Diagnostics.CodeAnalysis.MaybeNull]
@@ -88,6 +98,32 @@ namespace Umbraco.Cms.Web.Common.PublishedModels
 		}
 
 		// properties
+
+		///<summary>
+		/// Session extension failure message
+		///</summary>
+		[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Umbraco.ModelsBuilder.Embedded", "")]
+		[global::System.Diagnostics.CodeAnalysis.MaybeNull]
+		[ImplementPropertyType("sessionExtensionFailureMessage")]
+		public virtual string SessionExtensionFailureMessage => GetSessionExtensionFailureMessage(this, _publishedValueFallback);
+
+		/// <summary>Static getter for Session extension failure message</summary>
+		[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Umbraco.ModelsBuilder.Embedded", "")]
+		[return: global::System.Diagnostics.CodeAnalysis.MaybeNull]
+		public static string GetSessionExtensionFailureMessage(ITprSessionTimeout that, IPublishedValueFallback publishedValueFallback) => that.Value<string>(publishedValueFallback, "sessionExtensionFailureMessage");
+
+		///<summary>
+		/// Session extension success message
+		///</summary>
+		[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Umbraco.ModelsBuilder.Embedded", "")]
+		[global::System.Diagnostics.CodeAnalysis.MaybeNull]
+		[ImplementPropertyType("sessionExtensionSuccessMessage")]
+		public virtual string SessionExtensionSuccessMessage => GetSessionExtensionSuccessMessage(this, _publishedValueFallback);
+
+		/// <summary>Static getter for Session extension success message</summary>
+		[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Umbraco.ModelsBuilder.Embedded", "")]
+		[return: global::System.Diagnostics.CodeAnalysis.MaybeNull]
+		public static string GetSessionExtensionSuccessMessage(ITprSessionTimeout that, IPublishedValueFallback publishedValueFallback) => that.Value<string>(publishedValueFallback, "sessionExtensionSuccessMessage");
 
 		///<summary>
 		/// Content: Use {remainingTime} where the live countdown should appear, for example: Your session will end in {remainingTime}. Keep the placeholder together when applying formatting.

@@ -16,6 +16,13 @@ beforeEach(() => {
             <button type="button" data-session-timeout-extend data-session-timeout-extend-url="/session/extend">Continue</button>
         </dialog>`;
     dialog = document.querySelector('dialog');
+    const status = document.createElement('div');
+    status.id = 'tpr-session-timeout-status';
+    status.setAttribute('aria-live', 'polite');
+    status.setAttribute('aria-atomic', 'true');
+    status.dataset.extensionSuccess = 'Session extended';
+    status.dataset.extensionFailure = 'Unable to extend your session';
+    dialog.after(status);
     button = dialog.querySelector('button');
     dialog.showModal = jest.fn(() => { dialog.open = true; });
     dialog.close = jest.fn(() => { dialog.open = false; });
@@ -196,6 +203,48 @@ describe('session extension', () => {
         button.click();
         expect(config.extendSession).toHaveBeenCalledTimes(1);
         expect(config.extendSession).toHaveBeenCalledWith('/session/extend');
+    });
+
+    test.each([
+        [true, false, 'Session extended'],
+        [false, false, 'Unable to extend your session'],
+        [new Error('Request failed'), false, 'Unable to extend your session'],
+        [true, true, 'Session extended']
+    ])('announces extension result %s (ariaNotify available: %s)', async (result, supportsAriaNotify, message) => {
+        const originalAriaNotify = Object.getOwnPropertyDescriptor(document, 'ariaNotify');
+        const ariaNotify = jest.fn();
+        Object.defineProperty(document, 'ariaNotify', {
+            configurable: true,
+            value: supportsAriaNotify ? ariaNotify : undefined
+        });
+
+        try {
+            jest.spyOn(console, 'error').mockImplementation(() => {});
+            if (result instanceof Error) {
+                config.extendSession.mockRejectedValue(result);
+            } else {
+                config.extendSession.mockResolvedValue(result);
+            }
+            initialise({ ...config, syncAcrossTabs: false });
+            jest.advanceTimersByTime(config.timeoutMs - config.warningMs);
+
+            button.click();
+            await Promise.resolve();
+
+            if (supportsAriaNotify) {
+                expect(ariaNotify).toHaveBeenCalledTimes(1);
+                expect(ariaNotify).toHaveBeenCalledWith(message);
+                expect(dialog.nextElementSibling).toBeEmptyDOMElement();
+            } else {
+                expect(dialog.nextElementSibling).toHaveTextContent(message);
+            }
+        } finally {
+            if (originalAriaNotify) {
+                Object.defineProperty(document, 'ariaNotify', originalAriaNotify);
+            } else {
+                delete document.ariaNotify;
+            }
+        }
     });
 });
 

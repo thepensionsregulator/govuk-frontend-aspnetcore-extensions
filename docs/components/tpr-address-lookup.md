@@ -202,6 +202,65 @@ Labels, hints, legends, button/link text and the error prefix are properties of 
 
 Whitespace-only values are treated as empty. An empty dictionary translation does not hide the label: it restores the library default when the block property is also empty. Dictionary translations provide shared text; block properties provide instance-specific overrides.
 
-The example application's address lookup dictionary entries deliberately have empty translations. Its primary block therefore demonstrates library defaults, while its secondary block demonstrates content-property overrides. See [the dictionary key definitions](../../ThePensionsRegulator.Frontend.Umbraco/TprAddressLookupDictionaryKeys.cs) for the available keys.
+To provide shared text or translations, create Umbraco dictionary entries using these exact keys:
+
+**Headings, hints and actions**
+
+- `Address lookup - legend`
+- `Address lookup - hint`
+- `Address lookup - no JS legend`
+- `Address lookup - no JS hint`
+- `Address lookup - error prefix`
+- `Address lookup - search legend`
+- `Address lookup - find address button`
+- `Address lookup - same as label`
+- `Address lookup - address select label`
+- `Address lookup - confirm address label`
+- `Address lookup - back to postcode search label`
+- `Address lookup - UK manual entry link label`
+- `Address lookup - UK manual entry legend`
+- `Address lookup - international manual entry label`
+- `Address lookup - international manual entry legend`
+- `Address lookup - change address label`
+
+**Field labels and placeholder**
+
+- `Address lookup - address line 1 label`
+- `Address lookup - address line 2 label`
+- `Address lookup - address line 3 label`
+- `Address lookup - post town label`
+- `Address lookup - county label`
+- `Address lookup - county state province label`
+- `Address lookup - postcode label`
+- `Address lookup - international postcode label`
+- `Address lookup - country label`
+- `Address lookup - country select placeholder`
+- `Address lookup - building name or number label`
+
+**Error and status messages**
+
+- `Address lookup - address line 1 required error message`
+- `Address lookup - address line 1 max length error message`
+- `Address lookup - address line 2 max length error message`
+- `Address lookup - address line 3 max length error message`
+- `Address lookup - post town required error message`
+- `Address lookup - post town max length error message`
+- `Address lookup - county max length error message`
+- `Address lookup - county state province max length error message`
+- `Address lookup - postcode required error message`
+- `Address lookup - postcode max length error message`
+- `Address lookup - postcode pattern error message`
+- `Address lookup - country required error message`
+- `Address lookup - UK manual entry not confirmed error message`
+- `Address lookup - international manual entry not confirmed error message`
+- `Address lookup - address not found message`
+- `Address lookup - service unavailable message`
+- `Address lookup - search not confirmed error message`
+- `Address lookup - address select error message`
+- `Address lookup - results not confirmed error message`
+
+The example application's address lookup dictionary entries deliberately have empty translations. Its primary block therefore demonstrates library defaults, while its secondary block demonstrates content-property overrides. See [the dictionary key definitions](../../ThePensionsRegulator.Frontend.Umbraco/TprAddressLookupDictionaryKeys.cs) for the keys used by the component.
+
+`Address lookup - postcode label` is used by the postcode search and UK manual-entry views. `Address lookup - international postcode label` is used by the international manual-entry view and the server-rendered fallback shown when JavaScript is disabled.
 
 The `addressLookupHint` is applied to the enhanced experience after JavaScript starts. The separate `noJsHint` is shown in the server-rendered fallback, so its text should not refer to JavaScript-only search or confirmation steps. Both properties, like the `errorPrefix` property, follow the same block → dictionary → library-default order.

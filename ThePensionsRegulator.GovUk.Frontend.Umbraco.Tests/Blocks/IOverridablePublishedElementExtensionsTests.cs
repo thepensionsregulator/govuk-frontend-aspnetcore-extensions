@@ -256,7 +256,9 @@ namespace ThePensionsRegulator.GovUk.Frontend.Umbraco.Tests.Blocks
         {
             // Arrange
             using var testContext = new UmbracoTestContext()
-                .SetupContentType(ElementTypeAliases.SummaryListAction);
+                .SetupContentType(ElementTypeAliases.SummaryListAction)
+                .SetupContentType(ElementTypeAliases.SummaryCardAction)
+                .SetupContentType(ElementTypeAliases.SummaryCardActionSettings);
 
             var originalItems = UmbracoBlockListFactory.CreateOverridableBlockListModel(new[]
             {
@@ -327,7 +329,8 @@ namespace ThePensionsRegulator.GovUk.Frontend.Umbraco.Tests.Blocks
             using var testContext = new UmbracoTestContext()
                 .SetupContentType(ElementTypeAliases.SummaryListItem)
                 .SetupContentType(ElementTypeAliases.SummaryListItemSettings)
-                .SetupContentType(ElementTypeAliases.SummaryListAction);
+                .SetupContentType(ElementTypeAliases.SummaryListAction)
+                .SetupContentType(ElementTypeAliases.SummaryListActionSettings);
 
             var originalItems = UmbracoBlockListFactory.CreateOverridableBlockListModel(new[]
             {

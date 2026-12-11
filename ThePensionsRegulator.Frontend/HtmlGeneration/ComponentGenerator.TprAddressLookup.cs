@@ -34,7 +34,7 @@ namespace ThePensionsRegulator.Frontend.HtmlGeneration
             fieldset.InnerHtml.AppendHtml(CreateTextInput(townOrCity, content.PostTownLabel, true, "govuk-input--width-10", "address-level2", content, content.PostTownRequiredErrorMessage, 100, content.PostTownMaxLengthErrorMessage));
             fieldset.InnerHtml.AppendHtml(CreateTextInput(postCountry, content.CountyLabel, false, "govuk-input--width-10", "address-level1", content, maxLength: 100, maxLengthErrorMessage: content.CountyMaxLengthErrorMessage));
             fieldset.InnerHtml.AppendHtml(CreateSelectInput(countryId, content.CountryLabel, content.CountrySelectPlaceholder, true, content.CountryRequiredErrorMessage, "govuk-input--width-10", content, countries));
-            fieldset.InnerHtml.AppendHtml(CreateTextInput(postcode, content.PostcodeLabel, false, "govuk-input--width-10", "postal-code", content, maxLength: 10, maxLengthErrorMessage: content.PostcodeMaxLengthErrorMessage));
+            fieldset.InnerHtml.AppendHtml(CreateTextInput(postcode, content.InternationalPostcodeLabel, false, "govuk-input--width-10", "postal-code", content, maxLength: 10, maxLengthErrorMessage: content.PostcodeMaxLengthErrorMessage));
 
             var uprnInput = new TagBuilder("input");
             uprnInput.Attributes.Add("type", "hidden");

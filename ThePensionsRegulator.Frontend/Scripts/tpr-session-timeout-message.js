@@ -186,6 +186,7 @@ function showWarning(remaingTimeMs) {
 
     if (warningThresholdReached && isDialogClosed) {
         dialog.showModal();
+        dialog.focus();
     }
 }
 

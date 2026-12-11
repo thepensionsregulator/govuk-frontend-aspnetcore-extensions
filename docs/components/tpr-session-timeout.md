@@ -1,12 +1,11 @@
-# TPR session timeout warning
+# TPR session timeout
 
-The TPR session timeout warning is a reusable modal dialog for showing a configurable warning before a user's session expires. It is rendered using the `TPR/TPRSessionTimeOutWarning` Razor partial and styled by the TPR stylesheet.
+The session timeout component displays a warning before a user's session expires. You can show a countdown, let the user extend their session, carry out a secondary action such as signing out
+and the option to redirect them when the session expires.
 
-The component provides the dialog markup and message model. Your application is responsible for deciding when to show it, starting and tracking the timeout, and implementing the action that extends or ends the session. The primary action is rendered as a button with `data-session-timeout-extend` and `data-session-timeout-extend-url` attributes; the component does not itself call the URL or extend the session. The secondary action is a link.
+## Example
 
-## Use in an ASP.NET application
-
-Create a `TprSessionTimeOutModel` and render the partial. Load the TPR stylesheet and add application JavaScript to open the dialog at the appropriate time and handle its actions.
+Pass a `TprSessionTimeOutModel` to the `TPR/TPRSessionTimeOutWarning` partial view. Set the message and buttons in `Content`, and the session timings in `Settings`.
 
 ```razor
 @using ThePensionsRegulator.Frontend.Models
@@ -14,57 +13,146 @@ Create a `TprSessionTimeOutModel` and render the partial. Load the TPR styleshee
 @{
 	var message = new TprSessionTimeOutModel
 	{
-		Title = "Your session is about to expire",
-		Content = "Select continue to keep working, or sign out.",
-		DisplayPrimaryAction = true,
-		PrimaryActionText = "Continue",
-		PrimaryActionUrl = "/session/extend",
-		DisplaySecondaryAction = true,
-		SecondaryActionText = "Sign out",
-		SecondaryActionUrl = "/sign-out"
+        Content = new TprSessionTimeoutContent
+        {
+            MessageKey = "default",
+            Title = "Your session is about to expire",
+    	    Content = "Your session will end in {remainingTime}. Select continue to keep working, or sign out.",
+            DisplayPrimaryAction = true,
+            PrimaryActionText = "Continue",
+            PrimaryActionUrl = "/session/extend",
+            DisplaySecondaryAction = true,
+            SecondaryActionText = "Sign out",
+            SecondaryActionUrl = "/sign-out"
+        },
+		Settings = new TprSessionTimeoutSettings
+		{
+			RemainingTime = TimeSpan.FromMinutes(20),
+			ExtensionLength = TimeSpan.FromMinutes(20),
+			WarningBeforeExpiry = TimeSpan.FromMinutes(2),
+			ExpiryUrl = "/signed-out"
+        }
 	};
 }
 
 <partial name="TPR/TPRSessionTimeOutWarning" model="message" />
 ```
 
-`PrimaryActionUrl` is exposed on the button as a data attribute for your application script to use. The partial does not provide the timer or the behavior for either action. The component uses a native `<dialog>` element with `role="alertdialog"`, and associates its title and description using `aria-labelledby` and `aria-describedby`.
+Set `RemainingTime` to the actual time remaining in the user's session when the component is initialised.
 
-A dialog is hidden until your application opens it. Call `showModal()` to display the warning as a modal dialog (with the rest of the page made inactive), or `show()` to display it non-modally. For example, your timeout script can select the rendered dialog and call `showModal()` when the warning period begins:
+## Client-side support
+Add the following script after the component to enable the warning and countdown. It reads `PrimaryActionUrl` from the primary button's `data-session-timeout-extend-url` attribute to request more time.
 
-```javascript
-var dialog = document.querySelector('.tpr-session-timeout-warning');
-dialog.showModal();
+```razor
+@Html.AntiForgeryToken()
+
+<script type="module">
+    import { initSessionTimeout } from '/ThePensionsRegulator.Frontend/js/tpr-session-timeout-message.js';
+
+    const dialog = document.querySelector('[data-module="tpr-session-timeout"]');
+    const primaryAction = dialog.querySelector('[data-session-timeout-extend]');
+    const timeout = initSessionTimeout(dialog, {
+        extendSession: async () => {
+            const response = await fetch(primaryAction.dataset.sessionTimeoutExtendUrl, {
+                method: 'POST',
+                redirect: 'error',
+                headers: {
+                    RequestVerificationToken: document.querySelector('input[name="__RequestVerificationToken"]').value
+                }
+            });
+            return response.ok;
+        }
+    });
+</script>
 ```
 
-The example Umbraco application includes `/session-timeout` and `/session-timeout-preview` pages to demonstrate configured messages. Its demo script opens the dialog on page load and closes it when the primary action is clicked; this is demonstration behavior, not a session timeout implementation.
+initSessionTimeout returns a session timeout instance with the following members:
 
-## Configure message variants in Umbraco
+- expiryTime - The current expiry time. Can be read or updated; updating it resets the countdown to the new expiry time.
+- destroy() - Stops the session timeout instance and removes its timers and event listeners.
+For example:
 
-The example Umbraco application adds a **TPR session timeout messages** section to the Settings content type. Use its **Warning messages** block list to add one or more **TPR session timeout variant** blocks. Each variant has a required message key and inherits these optional fields:
+```javascript
+const timeout = initSessionTimeout(dialog,{
+                    extendSession: myExtentionFunction()
+                });
 
-| Field | Description |
-| --- | --- |
-| Title | Heading for the warning. |
-| Content | Rich text shown below the heading. |
-| Primary action text | Text for the session-extension button. When provided and enabled, the button is rendered. |
-| Primary action URL | URL exposed as the button's `data-session-timeout-extend-url` value for application code. |
-| Secondary action text | Text for the secondary link. |
-| Secondary action URL | Destination of the secondary link. Both its text and URL are needed for the link to render. |
+const currentExpiry = timeout.expiryTime;
+timeout.expiryTime = confirmedExpiryTime;
+timeout.destroy();
+```
 
-The Umbraco content configuration stores these message variants; the consuming application still needs to retrieve the published values and map them to `TprSessionTimeOutModel` instances. The example application's `SessionTimeoutDemoMessages` service shows one way to do this.
+### Cross-tab synchronisation
 
-## Select a message by key
+The component synchronises expiry times across tabs by default using `BroadcastChannel`, ensuring that session extensions and new sessions accurately update the component’s timer. To disable this, set `syncAcrossTabs` to `false` when initialising it:
 
-`TprSessionTimeOutMessageSelector.SelectByKey` selects a configured model by its message key. Matching is case-insensitive. If the key is blank or no variant matches, it returns the first non-null message as a fallback; it returns `null` when there are no non-null messages.
+```javascript
+const timeout = initSessionTimeout(dialog, {
+    syncAcrossTabs: false,
+    extendSession: async () => {
+        const response = await fetch(primaryAction.dataset.sessionTimeoutExtendUrl, {
+            method: 'POST',
+            redirect: 'error',
+            headers: {
+                RequestVerificationToken: document.querySelector('input[name="__RequestVerificationToken"]').value
+            }
+        });
+        return response.ok;
+    }
+});
+```
+
+With synchronisation disabled, extending the session in one tab does not update the countdown in other tabs.
+
+
+## Customising the message
+
+Add `{remainingTime}` to `Content` wherever you want the countdown to appear. 
+
+Use `ContentHtml` instead of `Content` for rich text. 
+
+The countdown displays rounded-up minutes, then seconds for the final minute. The placeholder can be omitted if no countdown is required.
+
+## Handling expiry
+
+Set `ExpiryUrl` to navigate to a page when the countdown reaches zero. The redirected page should inform the users that
+thier session has timed out.
+
+To prevent the configured navigation, add this handler before calling `initSessionTimeout`:
+
+```javascript
+dialog.addEventListener('tpr-session-timeout:expired', (event) => {
+    event.preventDefault();
+});
+```
+
+The dialog then closes once countdown reaches zero.
+
+## Selecting a message
+
+Set `Content.MessageKey` to identify different messages, then select one using a key supplied by your application:
 
 ```csharp
 using ThePensionsRegulator.Frontend.Services;
 
-var message = TprSessionTimeOutMessageSelector.SelectByKey(messages, "session-expiry");
+var messageKey = YourMessageKeyService.GetMessageKey();
+var message = TprSessionTimeOutMessageSelector.SelectByKey(messages, messageKey);
 ```
 
-## Model properties
+`messages` is a collection of `TprSessionTimeOutModel` instances. In the example Umbraco application, these are mapped from the message variants on the Settings node. The selector returns the model whose `Content.MessageKey` matches the supplied key.
+
+Matching is case-insensitive. If no key matches, the first non-null message is returned. 
+
+## API
+
+### `TprSessionTimeOutModel`
+
+| Property | Type | Description |
+| --- | --- | --- |
+| `Content` | `TprSessionTimeoutContent` | Message text and buttons. |
+| `Settings` | `TprSessionTimeoutSettings` | Session timings and expiry destination. |
+
+### `TprSessionTimeoutContent`
 
 | Property | Type | Description |
 | --- | --- | --- |
@@ -72,9 +160,25 @@ var message = TprSessionTimeOutMessageSelector.SelectByKey(messages, "session-ex
 | `Title` | `string?` | Dialog heading. |
 | `Content` | `string?` | Plain-text content, rendered inside a paragraph when `ContentHtml` is not set. |
 | `ContentHtml` | `IHtmlContent?` | Rich content. Takes precedence over `Content` when set. |
-| `DisplayPrimaryAction` | `bool` | Enables rendering the primary button when `PrimaryActionText` is not blank. |
+| `DisplayPrimaryAction` | `bool` | Enables the primary button when `PrimaryActionText` is not blank. |
 | `PrimaryActionText` | `string?` | Primary button label. |
-| `PrimaryActionUrl` | `string?` | Value exposed in the primary button's `data-session-timeout-extend-url` attribute. |
-| `DisplaySecondaryAction` | `bool` | Enables rendering the secondary link when both its text and URL are not blank. |
+| `PrimaryActionUrl` | `string?` | Session-extension URL passed to `extendSession`. Required when the primary button is shown. |
+| `DisplaySecondaryAction` | `bool` | Enables the secondary link when its text and URL are not blank. |
 | `SecondaryActionText` | `string?` | Secondary link label. |
 | `SecondaryActionUrl` | `string?` | Secondary link destination. |
+
+### `TprSessionTimeoutSettings`
+
+| Property | Type | Description |
+| --- | --- | --- |
+| `RemainingTime` | `TimeSpan` | Remaining session lifetime when the component is initialised.|
+| `ExtensionLength` | `TimeSpan` | Countdown duration after a successful extension. Must be provided when primary button is shown. |
+| `WarningBeforeExpiry` | `TimeSpan` | How long before expiry to display the warning.|
+| `ExpiryUrl` | `string?` | Optional page to navigate to when the countdown reaches zero. |
+
+## Umbraco
+
+Umbraco supports configuring the options described above, except for `RemainingTime`, `ExtensionLength`, and `WarningBeforeExpiry`, as these should defined within the application code.
+To configure session timeout messages, use the `TPR session timeout messages` block list within the `Settings` node. This allows you to configure multiple session timeout messages, each with its own content and settings.
+If only one session timeout message is required, you can use the `TPR session timeout` element type instead. This provides the same functionality without requiring a key.
+

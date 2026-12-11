@@ -22,10 +22,25 @@ namespace Umbraco.Cms.Web.Common.PublishedModels
 	/// <summary>TPR session timeout</summary>
 	public partial interface ITprSessionTimeout : IPublishedElement
 	{
+		/// <summary>Session extension failure message</summary>
+		[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Umbraco.ModelsBuilder.Embedded", "")]
+		[global::System.Diagnostics.CodeAnalysis.MaybeNull]
+		string SessionExtensionFailureMessage { get; }
+
+		/// <summary>Session extension success message</summary>
+		[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Umbraco.ModelsBuilder.Embedded", "")]
+		[global::System.Diagnostics.CodeAnalysis.MaybeNull]
+		string SessionExtensionSuccessMessage { get; }
+
 		/// <summary>Content</summary>
 		[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Umbraco.ModelsBuilder.Embedded", "")]
 		[global::System.Diagnostics.CodeAnalysis.MaybeNull]
 		global::Umbraco.Cms.Core.Strings.IHtmlEncodedString TprSessionTimeoutContent { get; }
+
+		/// <summary>expiryUrl</summary>
+		[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Umbraco.ModelsBuilder.Embedded", "")]
+		[global::System.Diagnostics.CodeAnalysis.MaybeNull]
+		global::Umbraco.Cms.Core.Models.Link TprSessionTimeoutExpiryUrl { get; }
 
 		/// <summary>Primary action text</summary>
 		[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Umbraco.ModelsBuilder.Embedded", "")]
@@ -85,7 +100,33 @@ namespace Umbraco.Cms.Web.Common.PublishedModels
 		// properties
 
 		///<summary>
-		/// Content
+		/// Session extension failure message
+		///</summary>
+		[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Umbraco.ModelsBuilder.Embedded", "")]
+		[global::System.Diagnostics.CodeAnalysis.MaybeNull]
+		[ImplementPropertyType("sessionExtensionFailureMessage")]
+		public virtual string SessionExtensionFailureMessage => GetSessionExtensionFailureMessage(this, _publishedValueFallback);
+
+		/// <summary>Static getter for Session extension failure message</summary>
+		[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Umbraco.ModelsBuilder.Embedded", "")]
+		[return: global::System.Diagnostics.CodeAnalysis.MaybeNull]
+		public static string GetSessionExtensionFailureMessage(ITprSessionTimeout that, IPublishedValueFallback publishedValueFallback) => that.Value<string>(publishedValueFallback, "sessionExtensionFailureMessage");
+
+		///<summary>
+		/// Session extension success message
+		///</summary>
+		[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Umbraco.ModelsBuilder.Embedded", "")]
+		[global::System.Diagnostics.CodeAnalysis.MaybeNull]
+		[ImplementPropertyType("sessionExtensionSuccessMessage")]
+		public virtual string SessionExtensionSuccessMessage => GetSessionExtensionSuccessMessage(this, _publishedValueFallback);
+
+		/// <summary>Static getter for Session extension success message</summary>
+		[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Umbraco.ModelsBuilder.Embedded", "")]
+		[return: global::System.Diagnostics.CodeAnalysis.MaybeNull]
+		public static string GetSessionExtensionSuccessMessage(ITprSessionTimeout that, IPublishedValueFallback publishedValueFallback) => that.Value<string>(publishedValueFallback, "sessionExtensionSuccessMessage");
+
+		///<summary>
+		/// Content: Use {remainingTime} where the live countdown should appear, for example: Your session will end in {remainingTime}. Keep the placeholder together when applying formatting.
 		///</summary>
 		[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Umbraco.ModelsBuilder.Embedded", "")]
 		[global::System.Diagnostics.CodeAnalysis.MaybeNull]
@@ -96,6 +137,19 @@ namespace Umbraco.Cms.Web.Common.PublishedModels
 		[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Umbraco.ModelsBuilder.Embedded", "")]
 		[return: global::System.Diagnostics.CodeAnalysis.MaybeNull]
 		public static global::Umbraco.Cms.Core.Strings.IHtmlEncodedString GetTprSessionTimeoutContent(ITprSessionTimeout that, IPublishedValueFallback publishedValueFallback) => that.Value<global::Umbraco.Cms.Core.Strings.IHtmlEncodedString>(publishedValueFallback, "tprSessionTimeoutContent");
+
+		///<summary>
+		/// expiryUrl: Specifies the destination content node to which the user is redirected when their session expires.
+		///</summary>
+		[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Umbraco.ModelsBuilder.Embedded", "")]
+		[global::System.Diagnostics.CodeAnalysis.MaybeNull]
+		[ImplementPropertyType("tprSessionTimeoutExpiryUrl")]
+		public virtual global::Umbraco.Cms.Core.Models.Link TprSessionTimeoutExpiryUrl => GetTprSessionTimeoutExpiryUrl(this, _publishedValueFallback);
+
+		/// <summary>Static getter for expiryUrl</summary>
+		[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Umbraco.ModelsBuilder.Embedded", "")]
+		[return: global::System.Diagnostics.CodeAnalysis.MaybeNull]
+		public static global::Umbraco.Cms.Core.Models.Link GetTprSessionTimeoutExpiryUrl(ITprSessionTimeout that, IPublishedValueFallback publishedValueFallback) => that.Value<global::Umbraco.Cms.Core.Models.Link>(publishedValueFallback, "tprSessionTimeoutExpiryUrl");
 
 		///<summary>
 		/// Primary action text

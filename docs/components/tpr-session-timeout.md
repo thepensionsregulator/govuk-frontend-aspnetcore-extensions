@@ -171,14 +171,17 @@ Matching is case-insensitive. If no key matches, the first non-null message is r
 
 | Property | Type | Description |
 | --- | --- | --- |
-| `RemainingTime` | `TimeSpan` | Remaining session lifetime when the component is initialised.|
-| `ExtensionLength` | `TimeSpan` | Countdown duration after a successful extension. Must be provided when primary button is shown. |
-| `WarningBeforeExpiry` | `TimeSpan` | How long before expiry to display the warning.|
+| `RemainingTime` | `TimeSpan` | Remaining session lifetime when the component is initialised. |
+| `ExtensionLength` | `TimeSpan` | Countdown duration after a successful extension. Must be provided when the primary button is shown. |
+| `WarningBeforeExpiry` | `TimeSpan` | How long before expiry to display the warning. |
 | `ExpiryUrl` | `string?` | Optional page to navigate to when the countdown reaches zero. |
+| `SessionExtensionSuccessMessage` | `string` | Message announced to screen reader users when the session is successfully extended. Defaults to "Session has been extended". |
+| `SessinExtensionFailureMessage` | `string` | Message announced to screen reader users when the session fails to extend. Defaults to "Session failed to extend". |
 
 ## Umbraco
 
-Umbraco supports configuring the options described above, except for `RemainingTime`, `ExtensionLength`, and `WarningBeforeExpiry`, as these should defined within the application code.
-To configure session timeout messages, use the `TPR session timeout messages` block list within the `Settings` node. This allows you to configure multiple session timeout messages, each with its own content and settings.
-If only one session timeout message is required, you can use the `TPR session timeout` element type instead. This provides the same functionality without requiring a key.
+Umbraco supports configuring the options described above, except for `RemainingTime`, `ExtensionLength`, and `WarningBeforeExpiry`, which should be defined within the application code.
 
+To configure multiple session timeout messages, use the `TPR session timeout messages` Block List composition. If only one message is required, use the `TPR session timeout` element type composition instead.
+
+Pass the content node where your message is configured and application-specific settings to `UmbracoTprSessionTimeoutModel` to map a single message from Umbraco. For multiple messages, use `UmbracoTprSessionTimeoutModel.CreateMessages()`.

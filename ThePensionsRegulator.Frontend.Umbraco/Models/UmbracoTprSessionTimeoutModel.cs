@@ -1,6 +1,8 @@
 ﻿using Microsoft.AspNetCore.Html;
+using System.Diagnostics.CodeAnalysis;
 using ThePensionsRegulator.Frontend.Models;
 using Umbraco.Cms.Core.Models;
+using Umbraco.Cms.Core.Models.Blocks;
 using Umbraco.Cms.Core.Models.PublishedContent;
 using Umbraco.Cms.Core.Strings;
 using Umbraco.Extensions;
@@ -9,13 +11,12 @@ namespace ThePensionsRegulator.Frontend.Umbraco.Models
 {
     public class UmbracoTprSessionTimeoutModel : TprSessionTimeOutModel
     {
-        private TprSessionTimeoutContent _sessionTimeoutContent;
-        private TprSessionTimeoutSettings _sessionTimoutSettings;
-
-        public UmbracoTprSessionTimeoutModel(IPublishedContent settings, IPublishedValueFallback publishedValueFallback)
+        [SetsRequiredMembers]
+        public UmbracoTprSessionTimeoutModel(IPublishedElement settings, IPublishedValueFallback publishedValueFallback, TprSessionTimeoutSettings applicationSettings)
         {
             ArgumentNullException.ThrowIfNull(settings);
             ArgumentNullException.ThrowIfNull(publishedValueFallback);
+            ArgumentNullException.ThrowIfNull(applicationSettings);
 
             var primaryActionText = settings.Value<string>(publishedValueFallback, TprPropertyAliases.SessionTimeoutPrimaryActionText);
             var primaryActionUrl = settings.Value<Link>(publishedValueFallback, TprPropertyAliases.SessionTimeoutPrimaryActionUrl)?.Url;
@@ -26,7 +27,7 @@ namespace ThePensionsRegulator.Frontend.Umbraco.Models
             var sessionExtensionSuccessMessage = settings.Value<string>(publishedValueFallback, TprPropertyAliases.SessionTimeoutExtensionSuccessMessage);
             var sessionExtensionFailureMessage = settings.Value<string>(publishedValueFallback, TprPropertyAliases.SessionTimeoutExtensionFailureMessage);
 
-            _sessionTimeoutContent = new()
+            Content = new()
             {
                 MessageKey = settings.Value<string>(publishedValueFallback, TprPropertyAliases.SessionTimeoutMessageKey),
                 Title = settings.Value<string>(publishedValueFallback, TprPropertyAliases.SessionTimeoutTitle),
@@ -39,24 +40,23 @@ namespace ThePensionsRegulator.Frontend.Umbraco.Models
                 SecondaryActionUrl = secondaryActionUrl
             };
 
-            _sessionTimoutSettings = new()
-            {
-                ExpiryUrl = settings.Value<Link>(publishedValueFallback, TprPropertyAliases.SessionTimeoutExpiryUrl)?.Url,
-                SessionExtensionSuccessMessage = !string.IsNullOrWhiteSpace(sessionExtensionSuccessMessage) ? sessionExtensionSuccessMessage : new TprSessionTimeoutSettings().SessionExtensionSuccessMessage,
-                SessinExtensionFailureMessage = !string.IsNullOrWhiteSpace(sessionExtensionFailureMessage) ? sessionExtensionFailureMessage : new TprSessionTimeoutSettings().SessinExtensionFailureMessage
-            };
+
+            Settings = applicationSettings;
+            Settings.ExpiryUrl = settings.Value<Link>(publishedValueFallback, TprPropertyAliases.SessionTimeoutExpiryUrl)?.Url;
+            Settings.SessionExtensionSuccessMessage = !string.IsNullOrWhiteSpace(sessionExtensionSuccessMessage) ? sessionExtensionSuccessMessage : Settings.SessionExtensionSuccessMessage;
+            Settings.SessinExtensionFailureMessage = !string.IsNullOrWhiteSpace(sessionExtensionFailureMessage) ? sessionExtensionFailureMessage : Settings.SessinExtensionFailureMessage;
         }
 
-        public required override TprSessionTimeoutContent Content
+        public static IEnumerable<UmbracoTprSessionTimeoutModel> CreateMessages(IPublishedElement settings, IPublishedValueFallback publishedValueFallback, TprSessionTimeoutSettings applicationSettings)
         {
-            get => _sessionTimeoutContent!;
-            set => _sessionTimeoutContent = value;
-        }
+            ArgumentNullException.ThrowIfNull(settings);
+            ArgumentNullException.ThrowIfNull(publishedValueFallback);
+            ArgumentNullException.ThrowIfNull(applicationSettings);
 
-        public required override TprSessionTimeoutSettings Settings
-        {
-            get => _sessionTimoutSettings!;
-            set => _sessionTimoutSettings = value;
+            var blocks = settings.Value<BlockListModel>(publishedValueFallback, TprPropertyAliases.SessionTimeoutMessagesBlockList);
+            if (blocks == null || !blocks.Any()) throw new InvalidOperationException("At least one session timeout message must be configured in Umbraco.");
+
+            return blocks.Select(block => new UmbracoTprSessionTimeoutModel(block.Content, publishedValueFallback, applicationSettings)).ToList();
         }
     }
 }

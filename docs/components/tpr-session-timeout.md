@@ -184,4 +184,53 @@ Umbraco supports configuring the options described above, except for `RemainingT
 
 To configure multiple session timeout messages, use the `TPR session timeout messages` Block List composition. If only one message is required, use the `TPR session timeout` element type composition instead.
 
-Pass the content node where your message is configured and application-specific settings to `UmbracoTprSessionTimeoutModel` to map a single message from Umbraco. For multiple messages, use `UmbracoTprSessionTimeoutModel.CreateMessages()`.
+Pass the content node where your message is configured and application-specific settings to `UmbracoTprSessionTimeoutModel` to map a single message from Umbraco:
+
+```razor
+@using ThePensionsRegulator.Frontend.Models
+@using ThePensionsRegulator.Frontend.Umbraco.Models
+
+@{
+    var settings = Umbraco.ContentAtRoot().Single(x => x.ContentType.Alias == "settings");
+
+    var message = new UmbracoTprSessionTimeoutModel(
+        settings,
+        PublishedValueFallback,
+        new TprSessionTimeoutSettings
+        {
+            RemainingTime = TimeSpan.FromMinutes(20),
+            ExtensionLength = TimeSpan.FromMinutes(20),
+            WarningBeforeExpiry = TimeSpan.FromMinutes(2)
+        });
+}
+
+<partial name="TPR/TPRSessionTimeOutWarning" model="message" />
+```
+
+ For multiple messages, use `UmbracoTprSessionTimeoutModel.CreateMessages()`:
+ 
+ ```razor
+@using ThePensionsRegulator.Frontend.Models
+@using ThePensionsRegulator.Frontend.Services
+@using ThePensionsRegulator.Frontend.Umbraco.Models
+
+@{
+    var settings = Umbraco.ContentAtRoot().Single(x => x.ContentType.Alias == "settings");
+
+    var messages = UmbracoTprSessionTimeoutModel.CreateMessages(
+        settings,
+        PublishedValueFallback,
+        new TprSessionTimeoutSettings
+        {
+            RemainingTime = TimeSpan.FromMinutes(20),
+            ExtensionLength = TimeSpan.FromMinutes(20),
+            WarningBeforeExpiry = TimeSpan.FromMinutes(2)
+        });
+
+    var message = TprSessionTimeOutMessageSelector.SelectByKey(
+        messages,
+        "default");
+}
+
+<partial name="TPR/TPRSessionTimeOutWarning" model="message" />
+```

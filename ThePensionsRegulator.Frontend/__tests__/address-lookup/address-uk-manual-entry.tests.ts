@@ -55,6 +55,7 @@ describe("renderAddressUkManualEntry", () => {
         expect(county).toHaveAttribute("autocomplete", "address-level1");
         expect(postcode).toHaveClass("govuk-input", "govuk-input--width-10");
         expect(postcode).toHaveAttribute("autocomplete", "postal-code");
+        expect(component.querySelector("label[for='postcode']")).toHaveTextContent(content.i18n.postcodeLabel);
 
         expect(confirmButton).toHaveTextContent("Confirm address");
         expect(confirmButton).toHaveClass("govuk-button", "govuk-button--secondary");

@@ -23,6 +23,7 @@ namespace ThePensionsRegulator.Frontend.Umbraco
         public const string CountyStateProvinceLabel = "Address lookup - county state province label";
         public const string CountyStateProvinceMaxLengthErrorMessage = "Address lookup - county state province max length error message";
         public const string PostcodeLabel = "Address lookup - postcode label";
+        public const string InternationalPostcodeLabel = "Address lookup - international postcode label";
         public const string PostcodeRequiredErrorMessage = "Address lookup - postcode required error message";
         public const string PostcodeMaxLengthErrorMessage = "Address lookup - postcode max length error message";
         public const string PostcodePatternErrorMessage = "Address lookup - postcode pattern error message";

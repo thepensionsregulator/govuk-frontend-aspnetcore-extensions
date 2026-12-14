@@ -38,13 +38,14 @@ describe("renderAddressSearch", () => {
     });
 
     it("should render search inputs and a button in a fieldset", () => {
-        const { component, buildingInput, postcodeInput, button } = createSearch();
+        const { component, buildingInput, postcodeInput, button, content } = createSearch();
         const fieldset = component.querySelector("fieldset");
 
         expect(component).toContainElement(fieldset);
         expect(fieldset).toContainElement(buildingInput);
         expect(fieldset).toContainElement(postcodeInput);
         expect(component).toContainElement(button);
+        expect(component.querySelector("label[for='postcode']")).toHaveTextContent(content.i18n.postcodeLabel);
         expect(button).toHaveAttribute("type", "button");
     });
 

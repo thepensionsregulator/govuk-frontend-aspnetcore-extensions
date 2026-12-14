@@ -33,6 +33,7 @@ const contentMappings: ReadonlyArray<readonly [string, string]> = [
     ["countyStateProvinceLabel", "addressLookupCountyStateProvinceLabel"],
     ["countyStateProvinceMaxLengthErrorMessage", "addressLookupCountyStateProvinceMaxLengthErrorMessage"],
     ["postcodeLabel", "addressLookupPostcodeLabel"],
+    ["internationalPostcodeLabel", "addressLookupInternationalPostcodeLabel"],
     ["postcodeRequiredErrorMessage", "addressLookupPostcodeRequiredErrorMessage"],
     ["postcodeMaxLengthErrorMessage", "addressLookupPostcodeMaxLengthErrorMessage"],
     ["postcodePatternErrorMessage", "addressLookupPostcodePatternErrorMessage"],

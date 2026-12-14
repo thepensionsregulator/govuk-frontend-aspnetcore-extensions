@@ -54,11 +54,11 @@ describe("ensureErrorSummary", () => {
 
 describe("updateTitle", () => {
 	beforeEach(() => {
-		document.head.innerHTML = "<title>Example</title>";
+		document.head.innerHTML = "<title data-govuk-error-prefix='Error: '>Example</title>";
 		document.body.innerHTML = "";
 	});
 
-	it("should add the default error prefix when an error has visible content", () => {
+	it("should add the configured error prefix when an error has visible content", () => {
 		document.body.innerHTML = `
 			<p class="govuk-error-message">
 				<span class="govuk-visually-hidden">Error: </span>
@@ -92,6 +92,15 @@ describe("updateTitle", () => {
 
 	it("should remove the error prefix when no visible errors remain", () => {
 		document.title = "Error: Example";
+
+		updateTitle();
+
+		expect(document.title).toBe("Example");
+	});
+
+	it("should not add a fallback prefix when the title has no error-prefix metadata", () => {
+		document.head.innerHTML = "<title>Example</title>";
+		document.body.innerHTML = "<p class='govuk-error-message'>Enter a valid postcode</p>";
 
 		updateTitle();
 

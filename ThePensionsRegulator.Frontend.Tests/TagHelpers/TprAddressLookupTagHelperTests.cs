@@ -64,7 +64,8 @@ namespace ThePensionsRegulator.Frontend.Tests.TagHelpers
                     AddressLookupHint = "Enhanced search hint",
                     ErrorPrefix = "Problem: ",
                     NoJsLegend = "No-JS legend",
-                    SearchLegend = "Search legend"
+                    SearchLegend = "Search legend",
+                    InternationalPostcodeLabel = "Postal code"
                 },
                 ViewContext = new ViewContext { ViewData = new ViewDataDictionary(new EmptyModelMetadataProvider(), new ModelStateDictionary()) }
             };
@@ -86,6 +87,7 @@ namespace ThePensionsRegulator.Frontend.Tests.TagHelpers
             Assert.Equal("No-JS legend", output.Attributes["data-address-lookup-no-js-legend"].Value);
             Assert.Equal("Problem: ", output.Attributes["data-address-lookup-error-prefix"].Value);
             Assert.Equal("Search legend", output.Attributes["data-address-lookup-search-legend"].Value);
+            Assert.Equal("Postal code", output.Attributes["data-address-lookup-international-postcode-label"].Value);
         }
 
         [Fact]

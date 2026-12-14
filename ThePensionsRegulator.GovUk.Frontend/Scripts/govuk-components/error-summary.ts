@@ -172,33 +172,37 @@ export function updateErrorSummary() {
     );
 }
 
+// Update the page title to include the error prefix if there are any errors on the page
 export function updateTitle() {
     const titleTag = document.getElementsByTagName("title")[0];
-    let prefix = "";
 
-    if (!titleTag || titleTag.getAttribute("data-govuk-error-prefix") == null) {
-        prefix = "Error: ";
-    } else {
-        prefix = titleTag.getAttribute("data-govuk-error-prefix") ?? "";
+    if (!titleTag) {
+        return;
+    }
+
+    const prefix = titleTag.getAttribute("data-govuk-error-prefix");
+
+    if (prefix == null || prefix.length === 0) {
+        return;
     }
 
     const hasError = Array.from(
         document.querySelectorAll<HTMLElement>(".govuk-error-message")
     ).some(function (error) {
-            const errorPrefix = error.querySelector(".govuk-visually-hidden");
-            const textNode = 3;
+        const errorPrefix = error.querySelector(".govuk-visually-hidden");
+        const textNode = 3;
 
-            for (const childNode of error.childNodes) {
-                if (
-                    childNode !== errorPrefix &&
-                    (childNode.nodeType !== textNode || (childNode.textContent ?? "").trim())
-                ) {
-                    return true;
-                }
+        for (const childNode of error.childNodes) {
+            if (
+                childNode !== errorPrefix &&
+                (childNode.nodeType !== textNode || (childNode.textContent ?? "").trim())
+            ) {
+                return true;
             }
+        }
 
-            return false;
-        });
+        return false;
+    });
 
     const index = document.title.indexOf(prefix);
     if (hasError && index !== 0) {

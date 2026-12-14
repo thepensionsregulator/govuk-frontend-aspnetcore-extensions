@@ -153,6 +153,7 @@ export interface AddressLookupContent {
         countyStateProvinceLabel: string;
         countyStateProvinceMaxLengthErrorMessage: string;
         postcodeLabel: string;
+        internationalPostcodeLabel: string;
         postcodeRequiredErrorMessage: string;
         postcodeMaxLengthErrorMessage: string;
         postcodePatternErrorMessage: string;

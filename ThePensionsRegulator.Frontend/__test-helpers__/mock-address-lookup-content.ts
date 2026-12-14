@@ -22,6 +22,7 @@ export function createMockAddressLookupContent(): AddressLookupContent {
         countyStateProvinceLabel: "County or state",
         countyStateProvinceMaxLengthErrorMessage: "County or state must be 100 characters or fewer",
         postcodeLabel: "Postcode",
+        internationalPostcodeLabel: "Postal code",
         postcodeRequiredErrorMessage: "Enter a postcode",
         postcodeMaxLengthErrorMessage: "Postcode must be 10 characters or fewer",
         postcodePatternErrorMessage: "Enter a valid postcode",

@@ -29,18 +29,33 @@ namespace GovUk.Frontend.Umbraco.ExampleApp.Services
                 var secondaryActionText = content.Value<string>(publishedValueFallback, TprPropertyAliases.SessionTimeoutSecondaryActionText);
                 var primaryActionLink = content.Value<Link>(publishedValueFallback, TprPropertyAliases.SessionTimeoutPrimaryActionUrl);
                 var secondaryActionLink = content.Value<Link>(publishedValueFallback, TprPropertyAliases.SessionTimeoutSecondaryActionUrl);
+                var expiryUrl = content.Value<Link>(publishedValueFallback, TprPropertyAliases.SessionTimeoutExpiryUrl);
+                var sessionExtensionSuccessMessage = content.Value<string>(publishedValueFallback, TprPropertyAliases.SessionTimeoutExtensionSuccessMessage);
+                var sessionExtensionFailureMessage = content.Value<string>(publishedValueFallback, TprPropertyAliases.SessionTimeoutExtensionFailureMessage);
 
                 messages.Add(new TprSessionTimeOutModel
                 {
-                    MessageKey = content.Value<string>(publishedValueFallback, TprPropertyAliases.SessionTimeoutMessageKey),
-                    Title = content.Value<string>(publishedValueFallback, TprPropertyAliases.SessionTimeoutTitle),
-                    ContentHtml = richText is null ? null : new HtmlString(richText.ToHtmlString()),
-                    DisplayPrimaryAction = !string.IsNullOrWhiteSpace(primaryActionText),
-                    PrimaryActionText = primaryActionText,
-                    PrimaryActionUrl = primaryActionLink?.Url,
-                    DisplaySecondaryAction = !string.IsNullOrWhiteSpace(secondaryActionText),
-                    SecondaryActionText = secondaryActionText,
-                    SecondaryActionUrl = secondaryActionLink?.Url
+                    Content = new()
+                    {
+                        MessageKey = content.Value<string>(publishedValueFallback, TprPropertyAliases.SessionTimeoutMessageKey),
+                        Title = content.Value<string>(publishedValueFallback, TprPropertyAliases.SessionTimeoutTitle),
+                        MessageHtml = richText is null ? null : new HtmlString(richText.ToHtmlString()),
+                        DisplayPrimaryAction = !string.IsNullOrWhiteSpace(primaryActionText),
+                        PrimaryActionText = primaryActionText,
+                        PrimaryActionUrl = !string.IsNullOrWhiteSpace(primaryActionLink?.Url) ? primaryActionLink.Url : "/extend-session",
+                        DisplaySecondaryAction = !string.IsNullOrWhiteSpace(secondaryActionText),
+                        SecondaryActionText = secondaryActionText,
+                        SecondaryActionUrl = secondaryActionLink?.Url
+                    },
+                    Settings = new()
+                    {
+                        RemainingTime = TimeSpan.FromSeconds(125),
+                        ExtensionLength = TimeSpan.FromMinutes(3),
+                        WarningBeforeExpiry = TimeSpan.FromMinutes(2),
+                        ExpiryUrl = expiryUrl?.Url,
+                        SessionExtensionSuccessMessage = !string.IsNullOrWhiteSpace(sessionExtensionSuccessMessage) ? sessionExtensionSuccessMessage : new TprSessionTimeoutSettings().SessionExtensionSuccessMessage,
+                        SessinExtensionFailureMessage = !string.IsNullOrWhiteSpace(sessionExtensionFailureMessage) ? sessionExtensionFailureMessage : new TprSessionTimeoutSettings().SessinExtensionFailureMessage 
+                    }
                 });
             }
 

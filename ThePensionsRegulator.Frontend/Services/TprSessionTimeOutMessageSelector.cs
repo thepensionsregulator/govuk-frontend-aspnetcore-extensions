@@ -16,7 +16,7 @@ namespace ThePensionsRegulator.Frontend.Services
 
                 fallback ??= message;
 
-                if (!string.IsNullOrWhiteSpace(messageKey) && string.Equals(message.MessageKey, messageKey, StringComparison.OrdinalIgnoreCase))
+                if (!string.IsNullOrWhiteSpace(messageKey) && string.Equals(message.Content?.MessageKey, messageKey, StringComparison.OrdinalIgnoreCase))
                 {
                     return message;
                 }

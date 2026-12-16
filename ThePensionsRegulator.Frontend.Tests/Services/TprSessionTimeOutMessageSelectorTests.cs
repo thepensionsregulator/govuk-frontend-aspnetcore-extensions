@@ -11,8 +11,8 @@ namespace ThePensionsRegulator.Frontend.Tests.Services
 
         public TprSessionTimeOutMessageSelectorTests()
         {
-            _fallback = new TprSessionTimeOutModel { MessageKey = "default" };
-            _warning = new TprSessionTimeOutModel { MessageKey = "warning" };
+            _fallback = new TprSessionTimeOutModel { Content = new() { MessageKey = "default" }, Settings = new() };
+            _warning = new TprSessionTimeOutModel { Content = new() { MessageKey = "warning" }, Settings = new() };
             _messages = [_fallback, _warning];
         }
 
@@ -54,7 +54,7 @@ namespace ThePensionsRegulator.Frontend.Tests.Services
         public void SelectByKey_ShouldReturnFirstMatch_WhenKeysAreDuplicated()
         {
             // Arrange
-            var duplicate = new TprSessionTimeOutModel { MessageKey = "WARNING" };
+            var duplicate = new TprSessionTimeOutModel { Content = new(){ MessageKey = "WARNING" }, Settings = new() };
             TprSessionTimeOutModel[] messages = [.. _messages, duplicate];
 
             // Act
@@ -83,7 +83,7 @@ namespace ThePensionsRegulator.Frontend.Tests.Services
         public void SelectByKey_ShouldReturnFirstNonNullMessage_WhenKeyIsUnmatched(string? fallbackKey)
         {
             // Arrange
-            _fallback.MessageKey = fallbackKey;
+            _fallback.Content?.MessageKey = fallbackKey;
             TprSessionTimeOutModel[] messages = [null!, .. _messages];
 
             // Act
@@ -101,7 +101,7 @@ namespace ThePensionsRegulator.Frontend.Tests.Services
         public void SelectByKey_ShouldReturnFirstMessage_WhenLaterMessageHasSameMissingKey(string? messageKey)
         {
             // Arrange
-            _warning.MessageKey = messageKey;
+            _warning.Content?.MessageKey = messageKey;
 
             // Act
             var result = TprSessionTimeOutMessageSelector.SelectByKey(_messages, messageKey);

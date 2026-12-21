@@ -180,11 +180,10 @@ export function updateTitle() {
         return;
     }
 
-    const prefix = titleTag.getAttribute("data-govuk-error-prefix");
-
-    if (prefix == null || prefix.length === 0) {
-        return;
-    }
+    const prefix =
+        titleTag.getAttribute("data-govuk-error-prefix") ||
+        document.querySelector("meta[name='govuk-error-prefix']")?.getAttribute("content") ||
+        "Error: ";
 
     const hasError = Array.from(
         document.querySelectorAll<HTMLElement>(".govuk-error-message")

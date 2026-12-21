@@ -98,9 +98,27 @@ describe("updateTitle", () => {
 		expect(document.title).toBe("Example");
 	});
 
-	it("should not add a fallback prefix when the title has no error-prefix metadata", () => {
+	it("should add the fallback prefix when the title has no error-prefix metadata", () => {
 		document.head.innerHTML = "<title>Example</title>";
 		document.body.innerHTML = "<p class='govuk-error-message'>Enter a valid postcode</p>";
+
+		updateTitle();
+
+		expect(document.title).toBe("Error: Example");
+	});
+
+	it("should use the prefix from the govuk-error-prefix meta tag when the title has no error-prefix metadata", () => {
+		document.head.innerHTML = "<title>Example</title><meta name='govuk-error-prefix' content='Gwall: '>";
+		document.body.innerHTML = "<p class='govuk-error-message'>Enter a valid postcode</p>";
+
+		updateTitle();
+
+		expect(document.title).toBe("Gwall: Example");
+	});
+
+	it("should remove the fallback prefix when the title has no error-prefix metadata and no visible errors remain", () => {
+		document.head.innerHTML = "<title>Example</title>";
+		document.title = "Error: Example";
 
 		updateTitle();
 

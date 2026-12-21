@@ -15,7 +15,8 @@ This package now localises that prefix (for example Welsh `Gwall:`), based on th
    - fallback `Error:`
 3. On invalid `ModelState`, the helper prepends the prefix and adds:
    - `data-govuk-error-prefix="..."`
-4. Client-side title updates reuse `data-govuk-error-prefix`.
+4. The helper also renders `<meta name="govuk-error-prefix" content="...">` after the title, on every page.
+5. Client-side title updates use the prefix from `data-govuk-error-prefix` on the title (only present on invalid pages), then the `govuk-error-prefix` meta tag, then fall back to `Error: `.
 
 ## `<head>` implementation change for consumers
 

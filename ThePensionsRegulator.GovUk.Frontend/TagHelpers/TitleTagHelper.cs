@@ -64,9 +64,14 @@ namespace ThePensionsRegulator.GovUk.Frontend.TagHelpers
                 {
                     output.PreContent.Clear();
                     output.PreContent.Append(resolvedPrefix);
+                    output.Attributes.SetAttribute("data-govuk-error-prefix", resolvedPrefix);
                 }
 
-                output.Attributes.SetAttribute("data-govuk-error-prefix", resolvedPrefix);
+                // Lets client-side validation use the localised prefix even when the page loaded without errors
+                var meta = new TagBuilder("meta");
+                meta.Attributes["name"] = "govuk-error-prefix";
+                meta.Attributes["content"] = resolvedPrefix;
+                output.PostElement.AppendHtml(meta.RenderSelfClosingTag());
             }
         }
 

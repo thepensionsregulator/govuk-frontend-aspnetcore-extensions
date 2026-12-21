@@ -1,4 +1,4 @@
-﻿import { ensureErrorSummary, updateErrorSummary, updateTitle } from "./govuk-components/error-summary";
+﻿import { ensureErrorSummary, updateErrorSummary, updateTitle } from "./govuk-components/error-summary.js";
 "use strict";
 
 function createGovUkValidator() {
